@@ -7,6 +7,7 @@ Each CSV row is treated as one frame.  A row contains 150 values:
 from __future__ import annotations
 
 import argparse
+import time
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -18,8 +19,8 @@ from matplotlib.widgets import Button
 # Kinect v2 / PKU-MMD joint connections (converted from 1-based to 0-based).
 BONES = [
     (0, 1), (1, 20), (20, 2), (2, 3),
-    (20, 4), (4, 5), (5, 6), (6, 7), (7, 21), (7, 22),
-    (20, 8), (8, 9), (9, 10), (10, 11), (11, 23), (11, 24),
+    (20, 4), (4, 5), (5, 6), (6, 7),
+    (20, 8), (8, 9), (9, 10), (10, 11),
     (0, 12), (12, 13), (13, 14), (14, 15),
     (0, 16), (16, 17), (17, 18), (18, 19),
 ]
@@ -82,6 +83,10 @@ def build_animation(
         "frame": 0,
         "skeletons": plot_coordinates(load_skeletons(csv_files[start_index])),
         "paused": False,
+        "fps": fps,
+        "last_tick": time.perf_counter(),
+        "frame_progress": 0.0,
+        "show_numbers": True,
     }
     fig = plt.figure(figsize=(8, 7))
     fig.subplots_adjust(bottom=0.12)
@@ -92,13 +97,18 @@ def build_animation(
          for _ in BONES]
         for color in colors
     ]
+    joint_labels = [
+        [ax.text(0, 0, 0, str(joint), color=color, fontsize=8)
+         for joint in range(25)]
+        for color in colors
+    ]
 
     ax.set_box_aspect((1, 1, 1))
     ax.view_init(elev=12, azim=-90)
     frame_text = ax.text2D(0.02, 0.96, "", transform=ax.transAxes)
     help_text = ax.text2D(
         0.5, 0.01,
-        "Mouse wheel / Left-Right: change CSV    Space: pause",
+        "Wheel / Left-Right: CSV    Space: pause    +/-: speed    N: numbers",
         ha="center", transform=ax.transAxes,
     )
 
@@ -107,6 +117,8 @@ def build_animation(
         path = csv_files[state["file_index"]]
         state["skeletons"] = plot_coordinates(load_skeletons(path))
         state["frame"] = 0
+        state["frame_progress"] = 0.0
+        state["last_tick"] = time.perf_counter()
         xlim, depth_lim, height_lim = equal_limits(state["skeletons"])
         ax.set(
             xlim=xlim,
@@ -136,9 +148,29 @@ def build_animation(
                 else:
                     line.set_data_3d([], [], [])
                 artists.append(line)
-        frame_text.set_text(f"Frame {frame_number + 1}/{len(skeletons)}")
-        if not state["paused"]:
+            for joint_number, label in enumerate(joint_labels[person_number]):
+                joint_present = present and np.any(person[joint_number] != 0.0)
+                label.set_visible(state["show_numbers"] and joint_present)
+                if joint_present:
+                    label.set_position_3d(tuple(person[joint_number]))
+                artists.append(label)
+        frame_text.set_text(
+            f"Frame {frame_number + 1}/{len(skeletons)}  |  {state['fps']:g} FPS"
+        )
+        now = time.perf_counter()
+        if navigable and not state["paused"]:
+            state["frame_progress"] += (
+                now - state["last_tick"]
+            ) * state["fps"]
+            frames_to_advance = int(state["frame_progress"])
+            if frames_to_advance:
+                state["frame"] = (
+                    frame_number + frames_to_advance
+                ) % len(skeletons)
+                state["frame_progress"] -= frames_to_advance
+        elif not navigable and not state["paused"]:
             state["frame"] = (frame_number + 1) % len(skeletons)
+        state["last_tick"] = now
         artists.extend((frame_text, help_text))
         return artists
 
@@ -157,6 +189,13 @@ def build_animation(
             change_file(-1)
         elif event.key == " ":
             state["paused"] = not state["paused"]
+            state["last_tick"] = time.perf_counter()
+        elif event.key in ("+", "="):
+            state["fps"] = min(state["fps"] + 5, 240)
+        elif event.key in ("-", "_"):
+            state["fps"] = max(state["fps"] - 5, 1)
+        elif event.key in ("n", "N"):
+            state["show_numbers"] = not state["show_numbers"]
 
     # Keep Button objects alive by attaching them to the figure.
     if navigable:
@@ -173,7 +212,8 @@ def build_animation(
         fig,
         update,
         frames=None if navigable else len(state["skeletons"]),
-        interval=1000 / fps,
+        # The interactive timeline uses elapsed time, not redraw frequency.
+        interval=15 if navigable else 1000 / fps,
         blit=False,
         repeat=not navigable,
         cache_frame_data=False,
