@@ -50,6 +50,10 @@ def load_skeletons(csv_path: Path) -> np.ndarray:
     """Load data with shape (frames, people, joints, xyz)."""
     data = np.loadtxt(csv_path, delimiter=",", dtype=float, ndmin=2)
     expected_columns = 2 * 25 * 3
+    # Some converted single-person NTU files contain only 74 placeholder zeros
+    # for person 2. The missing value is necessarily another zero.
+    if data.shape[1] == expected_columns - 1:
+        data = np.pad(data, ((0, 0), (0, 1)), constant_values=0.0)
     if data.shape[1] != expected_columns:
         raise ValueError(
             f"Expected {expected_columns} columns, but {csv_path.name} has "
