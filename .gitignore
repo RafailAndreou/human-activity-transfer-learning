@@ -1,2 +1,9 @@
 vernikos/
-code/training/TRAINING_PLAN.md
+code/training/generated/
+code/training/checkpoints/
+code/training/reports/
+code/training/exported/
+code/training/manifests/*.csv
+code/training/manifests/*.json
+**/__pycache__/
+*.pyc

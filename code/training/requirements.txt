@@ -1,0 +1,12 @@
+numpy>=1.26
+pillow>=10.0
+matplotlib>=3.8
+PyYAML>=6.0
+scikit-learn>=1.4
+torch>=2.6
+torchvision>=0.21
+tensorboard>=2.16
+# Optional for --onnx export:
+# onnx>=1.16
+# onnxscript>=0.2
+
