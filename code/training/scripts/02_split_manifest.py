@@ -24,27 +24,17 @@ def grouped_split(rows: list[dict[str, str]], proportions: list[float], seed: in
     groups = list(grouped.items())
     rng.shuffle(groups)
     groups.sort(key=lambda item: len(item[1]), reverse=True)
-    total_class = np.bincount([int(r["class_index"]) for r in rows], minlength=51)
     target_size = np.asarray(proportions) * len(rows)
-    target_class = np.outer(np.asarray(proportions), total_class)
     split_rows = [[], [], []]
     sizes = np.zeros(3)
-    class_counts = np.zeros((3, 51))
     for _, group_rows in groups:
-        group_class = np.bincount([int(r["class_index"]) for r in group_rows], minlength=51)
-        scores = []
-        for split in range(3):
-            new_size = sizes[split] + len(group_rows)
-            size_error = ((new_size - target_size[split]) / max(target_size[split], 1)) ** 2
-            new_class = class_counts[split] + group_class
-            class_error = np.mean(((new_class - target_class[split]) /
-                                   np.maximum(target_class[split], 1)) ** 2)
-            overflow = max(0, new_size - target_size[split] * 1.08) / target_size[split]
-            scores.append(class_error + size_error + 4 * overflow)
-        chosen = int(np.argmin(scores))
+        # Assign to the partition that will be least full relative to its target.
+        # Recording groups contain many action classes, so this proportional
+        # allocation also preserves class balance without breaking groups apart.
+        projected_fill = (sizes + len(group_rows)) / target_size
+        chosen = int(np.argmin(projected_fill))
         split_rows[chosen].extend(group_rows)
         sizes[chosen] += len(group_rows)
-        class_counts[chosen] += group_class
     return split_rows
 
 

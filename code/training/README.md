@@ -14,6 +14,8 @@ python -m pip install -r .\code\training\requirements.txt
 
 The first pretrained training run downloads ImageNet ResNet-18 weights. Use
 `--no-pretrained` only for a pipeline smoke test, not the transfer-learning result.
+The requirements pin the CUDA 12.8 PyTorch build. The default batch size is 8 to
+fit the local GTX 1650 with 4 GB VRAM.
 
 ## Pipeline
 
@@ -52,4 +54,3 @@ the later stages. Generated artifacts are intentionally excluded from Git.
 - Training never reads the test manifest.
 - Evaluation writes machine-readable predictions and per-camera metrics.
 - Every generation stage is deterministic and restartable.
-

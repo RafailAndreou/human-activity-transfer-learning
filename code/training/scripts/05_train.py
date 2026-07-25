@@ -1,4 +1,3 @@
-from __future__ import annotations
 
 import argparse
 import csv
@@ -61,6 +60,7 @@ def main() -> None:
     checkpoint_dir = resolve_path(config, "checkpoint_dir")
     report_dir = resolve_path(config, "report_dir")
     settings = config["training"]
+    checkpoint_prefix = "smoke_" if args.smoke_test else ""
     size = int(config["image"]["output_size"])
     train_data = SkeletonImageDataset(manifest_dir / "train.csv", generated_dir, "train", size)
     val_data = SkeletonImageDataset(manifest_dir / "validation.csv", generated_dir, "validation", size)
@@ -105,11 +105,11 @@ def main() -> None:
         state = {"model": model.state_dict(), "epoch": epoch,
                  "best_macro_f1": max(best_f1, validation_metrics["macro_f1"]),
                  "history": history, "config": config, "classes": 51}
-        torch.save(state, checkpoint_dir / "last.pt")
+        torch.save(state, checkpoint_dir / f"{checkpoint_prefix}last.pt")
         if validation_metrics["macro_f1"] > best_f1:
             best_f1 = validation_metrics["macro_f1"]
             stale = 0
-            torch.save(state, checkpoint_dir / "best.pt")
+            torch.save(state, checkpoint_dir / f"{checkpoint_prefix}best.pt")
         else:
             stale += 1
         print(json.dumps(record, indent=2))
@@ -117,7 +117,8 @@ def main() -> None:
             print("Early stopping")
             break
     if history:
-        with (report_dir / "training_history.csv").open("w", newline="", encoding="utf-8") as handle:
+        history_name = "smoke_training_history.csv" if args.smoke_test else "training_history.csv"
+        with (report_dir / history_name).open("w", newline="", encoding="utf-8") as handle:
             writer = csv.DictWriter(handle, fieldnames=history[0].keys())
             writer.writeheader(); writer.writerows(history)
 

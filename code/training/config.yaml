@@ -18,7 +18,8 @@ image:
   clip_percentile_high: 99.0
 training:
   architecture: resnet18
-  batch_size: 32
+  # Conservative default for the GTX 1650's 4 GB VRAM.
+  batch_size: 8
   workers: 4
   head_epochs: 5
   finetune_epochs: 20
@@ -26,4 +27,3 @@ training:
   backbone_learning_rate: 0.0001
   weight_decay: 0.0001
   patience: 7
-
