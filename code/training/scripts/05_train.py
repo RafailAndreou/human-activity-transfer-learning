@@ -21,11 +21,13 @@ from src.model import configure_trainable, create_model
 from src.reproducibility import set_seed
 
 
-def run_epoch(model, loader, criterion, device, optimizer=None):
+def run_epoch(model, loader, criterion, device, optimizer=None,
+              phase: str = "train", epoch: int = 0, total_epochs: int = 0):
     training = optimizer is not None
     model.train(training)
     total_loss, truth, predictions = 0.0, [], []
-    for images, labels, _, _ in loader:
+    print(f"Epoch {epoch + 1}/{total_epochs} - {phase} ({len(loader)} batches)")
+    for batch_number, (images, labels, _, _) in enumerate(loader, 1):
         images, labels = images.to(device), labels.to(device)
         if training:
             optimizer.zero_grad(set_to_none=True)
@@ -38,6 +40,14 @@ def run_epoch(model, loader, criterion, device, optimizer=None):
         total_loss += loss.item() * len(labels)
         truth.extend(labels.cpu().tolist())
         predictions.extend(logits.argmax(1).cpu().tolist())
+        if batch_number == 1 or batch_number % 100 == 0 or batch_number == len(loader):
+            running_loss = total_loss / max(len(truth), 1)
+            percent = 100 * batch_number / max(len(loader), 1)
+            print(
+                f"  {phase}: batch {batch_number}/{len(loader)} "
+                f"({percent:5.1f}%) - loss {running_loss:.4f}",
+                flush=True,
+            )
     metrics = classification_summary(truth, predictions)
     metrics["loss"] = total_loss / max(len(truth), 1)
     return metrics
@@ -96,8 +106,14 @@ def main() -> None:
             optimizer = AdamW((p for p in model.parameters() if p.requires_grad),
                               lr=lr, weight_decay=float(settings["weight_decay"]))
             current_stage = stage
-        train_metrics = run_epoch(model, train_loader, criterion, device, optimizer)
-        validation_metrics = run_epoch(model, val_loader, criterion, device)
+        train_metrics = run_epoch(
+            model, train_loader, criterion, device, optimizer,
+            phase="train", epoch=epoch, total_epochs=total_epochs,
+        )
+        validation_metrics = run_epoch(
+            model, val_loader, criterion, device,
+            phase="validation", epoch=epoch, total_epochs=total_epochs,
+        )
         record = {"epoch": epoch, "stage": stage,
                   **{f"train_{k}": v for k, v in train_metrics.items()},
                   **{f"validation_{k}": v for k, v in validation_metrics.items()}}
