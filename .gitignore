@@ -1,5 +1,10 @@
+/mp4
 vernikos/
-code/training/THESIS_ROADMAP.md
+THESIS_ROADMAP.md
+code/video_action_recognition/outputs/
+code/video_action_recognition/*.pose.npz
+code/video_action_recognition/*.model.png
+code/video_action_recognition/assets/*.task
 code/training/generated/
 code/training/checkpoints/
 code/training/reports/
