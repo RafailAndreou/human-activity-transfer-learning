@@ -14,6 +14,29 @@ likely require fine-tuning on labeled MediaPipe clips.
 From the repository root with `.venv` activated:
 
 ```powershell
+python -m pip install -r .\code\video_action_recognition\requirements.txt
+```
+
+The official full Pose Landmarker asset is already present locally. If it must be
+restored later, download it from:
+
+```text
+https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task
+```
+
+and save it as:
+
+```text
+code/video_action_recognition/assets/pose_landmarker_full.task
+```
+
+The library transparently copies this asset to an ASCII-only temporary path when
+running on Windows because MediaPipe cannot open native model assets through the
+Greek characters in the project path.
+
+## Individual stages
+
+```powershell
 python .\code\video_action_recognition\01_mp4_to_mediapipe.py action.mp4
 python .\code\video_action_recognition\02_visualize_skeleton.py action.pose.npz
 python .\code\video_action_recognition\03_create_model_image.py action.pose.npz
