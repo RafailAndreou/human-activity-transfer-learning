@@ -13,3 +13,5 @@ code/training/manifests/*.csv
 code/training/manifests/*.json
 **/__pycache__/
 *.pyc
+throw.mp4
+settings.json

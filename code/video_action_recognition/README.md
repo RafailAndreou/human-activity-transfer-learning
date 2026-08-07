@@ -36,6 +36,16 @@ Greek characters in the project path.
 
 ## Individual stages
 
+Run the complete demo without a video argument to select a file using the native
+Windows file picker:
+
+```powershell
+python .\code\video_action_recognition\run_complete_demo.py
+```
+
+You can still provide a path directly when using the program from a script or
+terminal:
+
 ```powershell
 python .\code\video_action_recognition\01_mp4_to_mediapipe.py action.mp4
 python .\code\video_action_recognition\02_visualize_skeleton.py action.pose.npz
