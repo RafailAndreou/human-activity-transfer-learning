@@ -5,6 +5,7 @@ code/video_action_recognition/outputs/
 code/video_action_recognition/*.pose.npz
 code/video_action_recognition/*.model.png
 code/video_action_recognition/assets/*.task
+code/video_action_recognition/webcam_dataset/
 code/training/generated/
 code/training/checkpoints/
 code/training/reports/

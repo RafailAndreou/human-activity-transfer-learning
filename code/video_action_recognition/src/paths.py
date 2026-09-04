@@ -7,7 +7,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 TRAINING_ROOT = PROJECT_ROOT / "code" / "training"
 DEFAULT_MODEL_ASSET = PACKAGE_ROOT / "assets" / "pose_landmarker_full.task"
-DEFAULT_CHECKPOINT = TRAINING_ROOT / "checkpoints" / "best.pt"
+BASE_CHECKPOINT = TRAINING_ROOT / "checkpoints" / "best.pt"
+ADAPTED_CHECKPOINT = TRAINING_ROOT / "checkpoints" / "webcam_best.pt"
+DEFAULT_CHECKPOINT = ADAPTED_CHECKPOINT if ADAPTED_CHECKPOINT.is_file() else BASE_CHECKPOINT
 DEFAULT_NORMALIZATION = TRAINING_ROOT / "manifests" / "normalization.json"
 
 

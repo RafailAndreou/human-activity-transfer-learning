@@ -37,11 +37,23 @@ Greek characters in the project path.
 ## Individual stages
 
 Run the complete demo without a video argument to select a file using the native
-Windows file picker:
+Windows interface or start live prediction from the default camera:
 
 ```powershell
 python .\code\video_action_recognition\run_complete_demo.py
 ```
+
+Choose **Select video file** or **Use live camera** in the startup window. Live
+mode uses a rolling three-second movement window, updates its prediction about
+twice per second, and smooths recent results. Press Escape to close it.
+
+To start the camera directly (camera index 0 by default):
+
+```powershell
+python .\code\video_action_recognition\run_complete_demo.py --camera
+```
+
+For a secondary camera, provide its index, for example `--camera 1`.
 
 You can still provide a path directly when using the program from a script or
 terminal:
@@ -80,3 +92,45 @@ prediction = ActionPredictor().predict(image)[0]
 
 Current scope: one person, one trimmed action per video. Continuous recognition,
 two-person MediaPipe tracking, and object-aware recognition are future work.
+
+## Improve webcam predictions with domain adaptation
+
+The original checkpoint is trained on Kinect/PKU skeletons. Collect labeled
+MediaPipe samples from the webcam so the model can adapt to the different camera,
+landmark, and noise distribution. Use different recording sessions for training
+and validation; do not copy samples between splits.
+
+Collect approximately 20-40 training clips and 5-10 validation clips for every
+action that matters to the live demo. Press Space to record each three-second
+clip and Escape to stop:
+
+```powershell
+python .\code\video_action_recognition\05_collect_webcam_samples.py `
+  --class-id 1 --samples 30 --split train --participant rafail --session day1
+
+python .\code\video_action_recognition\05_collect_webcam_samples.py `
+  --class-id 1 --samples 10 --split validation --participant rafail --session day2
+```
+
+Repeat with the appropriate class ID for each action, then fine-tune from the PKU
+checkpoint. By default, 1,000 PKU images are mixed into training to reduce
+catastrophic forgetting:
+
+```powershell
+python .\code\video_action_recognition\06_finetune_webcam.py
+```
+
+The best validation checkpoint is written to
+`code/training/checkpoints/webcam_best.pt`. Once it exists, the prediction tools
+and live demo select it automatically. Keep a separately recorded `test` split
+for final reporting; do not use test clips to choose epochs or settings.
+
+After all choices are frozen, evaluate once on webcam clips captured in a third,
+untouched session:
+
+```powershell
+python .\code\video_action_recognition\07_evaluate_webcam.py
+```
+
+This writes top-1/top-5 metrics, per-class results, and a confusion matrix beside
+the adapted checkpoint as `webcam_best.test_metrics.json`.

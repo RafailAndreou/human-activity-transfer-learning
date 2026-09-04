@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from src.demo import run_demo
+from src.demo import run_demo, run_live_demo
 from src.paths import DEFAULT_CHECKPOINT, DEFAULT_MODEL_ASSET
 
 
@@ -30,6 +30,33 @@ def select_video() -> Path | None:
     return Path(selected) if selected else None
 
 
+def choose_input_mode() -> str | None:
+    """Ask whether to analyze a file or capture from the default camera."""
+    from tkinter import Button, Label, Tk
+
+    root = Tk()
+    root.title("Action Recognition")
+    root.resizable(False, False)
+    root.attributes("-topmost", True)
+    choice: list[str | None] = [None]
+
+    def choose(value: str) -> None:
+        choice[0] = value
+        root.destroy()
+
+    Label(root, text="Choose an input source", font=("Segoe UI", 13, "bold"),
+          padx=32, pady=20).pack()
+    Button(root, text="Select video file", width=24, pady=7,
+           command=lambda: choose("file")).pack(padx=28, pady=5)
+    Button(root, text="Use live camera", width=24, pady=7,
+           command=lambda: choose("camera")).pack(padx=28, pady=5)
+    Button(root, text="Cancel", width=24, pady=5,
+           command=root.destroy).pack(padx=28, pady=(5, 20))
+    root.protocol("WM_DELETE_WINDOW", root.destroy)
+    root.mainloop()
+    return choice[0]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Video + skeleton + action demo")
     parser.add_argument(
@@ -43,8 +70,30 @@ def main() -> None:
     parser.add_argument("--checkpoint", type=Path, default=DEFAULT_CHECKPOINT)
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL_ASSET)
     parser.add_argument("--device", choices=("cpu", "cuda"))
+    parser.add_argument(
+        "--camera",
+        type=int,
+        nargs="?",
+        const=0,
+        metavar="INDEX",
+        help="use a live camera (default index: 0)",
+    )
     args = parser.parse_args()
-    video = args.video or select_video()
+    if args.video is not None and args.camera is not None:
+        parser.error("choose either a video path or --camera, not both")
+
+    if args.camera is not None:
+        run_live_demo(args.camera, args.model, args.checkpoint, args.device)
+        return
+
+    video = args.video
+    if video is None:
+        mode = choose_input_mode()
+        if mode == "camera":
+            run_live_demo(0, args.model, args.checkpoint, args.device)
+            return
+        if mode == "file":
+            video = select_video()
     if video is None:
         parser.exit(0, "No video selected.\n")
     predictions = run_demo(video, args.output, not args.no_window, args.model,
