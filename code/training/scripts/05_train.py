@@ -3,9 +3,11 @@ import argparse
 import csv
 import json
 import sys
+import time
+import hashlib
+import subprocess
 from pathlib import Path
 
-import numpy as np
 import torch
 from torch import nn
 from torch.optim import AdamW
@@ -17,14 +19,14 @@ sys.path.insert(0, str(ROOT))
 from src.config import ensure_output_dirs, load_config, resolve_path
 from src.dataset import SkeletonImageDataset
 from src.metrics import classification_summary
-from src.model import configure_trainable, create_model
+from src.model import configure_trainable, create_model, set_training_mode, training_stage
 from src.reproducibility import set_seed
 
 
 def run_epoch(model, loader, criterion, device, optimizer=None,
               phase: str = "train", epoch: int = 0, total_epochs: int = 0):
     training = optimizer is not None
-    model.train(training)
+    set_training_mode(model, training)
     total_loss, truth, predictions = 0.0, [], []
     print(f"Epoch {epoch + 1}/{total_epochs} - {phase} ({len(loader)} batches)")
     for batch_number, (images, labels, _, _) in enumerate(loader, 1):
@@ -60,8 +62,22 @@ def main() -> None:
     parser.add_argument("--smoke-test", action="store_true")
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--no-pretrained", action="store_true")
+    parser.add_argument("--strategy", choices=("staged", "all", "head", "finetune"),
+                        default="staged")
+    parser.add_argument("--run-name", required=True,
+                        help="New experiment directory name; existing runs are never overwritten")
+    parser.add_argument("--epochs", type=int)
+    parser.add_argument("--seed", type=int)
     args = parser.parse_args()
     config = load_config(args.config)
+    if args.seed is not None:
+        config["seed"] = args.seed
+    if not args.run_name or any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-" for c in args.run_name):
+        parser.error("--run-name must contain only letters, digits, underscores or hyphens")
+    if args.epochs is not None and args.epochs < 1:
+        parser.error("--epochs must be positive")
+    if args.resume:
+        parser.error("Exact resume is not yet supported; use a new run to avoid resetting optimizer state silently")
     ensure_output_dirs(config)
     set_seed(int(config["seed"]))
     device = torch.device(args.device)
@@ -69,7 +85,26 @@ def main() -> None:
     generated_dir = resolve_path(config, "generated_dir")
     checkpoint_dir = resolve_path(config, "checkpoint_dir")
     report_dir = resolve_path(config, "report_dir")
+    checkpoint_dir = checkpoint_dir / args.run_name
+    report_dir = report_dir / args.run_name
+    if checkpoint_dir.exists() or report_dir.exists():
+        parser.error("Run already exists; choose a new --run-name")
+    checkpoint_dir.mkdir()
+    report_dir.mkdir()
     settings = config["training"]
+    provenance = {
+        "arguments": {key: str(value) if isinstance(value, Path) else value
+                      for key, value in vars(args).items()},
+        "config": json.loads(json.dumps(config, default=str)),
+        "git_commit": subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+        "input_sha256": {name: hashlib.sha256((manifest_dir / name).read_bytes()).hexdigest()
+                         for name in ("train.csv", "validation.csv", "normalization.json")},
+        "torch_version": torch.__version__,
+        "device": str(device),
+    }
+    (report_dir / "provenance.json").write_text(
+        json.dumps(provenance, indent=2), encoding="utf-8")
     checkpoint_prefix = "smoke_" if args.smoke_test else ""
     size = int(config["image"]["output_size"])
     train_data = SkeletonImageDataset(manifest_dir / "train.csv", generated_dir, "train", size)
@@ -84,21 +119,18 @@ def main() -> None:
     val_loader = DataLoader(val_data, shuffle=False, **loader_args)
     model = create_model(pretrained=not args.no_pretrained).to(device)
     start_epoch, best_f1, history = 0, -1.0, []
-    if args.resume:
-        checkpoint = torch.load(args.resume, map_location=device, weights_only=False)
-        model.load_state_dict(checkpoint["model"])
-        start_epoch = checkpoint["epoch"] + 1
-        best_f1 = checkpoint.get("best_macro_f1", -1.0)
-        history = checkpoint.get("history", [])
 
     head_epochs = 1 if args.smoke_test else int(settings["head_epochs"])
     finetune_epochs = 0 if args.smoke_test else int(settings["finetune_epochs"])
     total_epochs = head_epochs + finetune_epochs
+    if args.epochs is not None and not args.smoke_test:
+        total_epochs = args.epochs
     criterion = nn.CrossEntropyLoss()
     optimizer, current_stage = None, None
     stale = 0
     for epoch in range(start_epoch, total_epochs):
-        stage = "head" if epoch < head_epochs else "finetune"
+        epoch_started = time.perf_counter()
+        stage = training_stage(epoch, head_epochs, not args.no_pretrained, args.strategy)
         if stage != current_stage:
             configure_trainable(model, stage)
             lr = float(settings["head_learning_rate"] if stage == "head"
@@ -115,12 +147,15 @@ def main() -> None:
             phase="validation", epoch=epoch, total_epochs=total_epochs,
         )
         record = {"epoch": epoch, "stage": stage,
+                  "seconds": time.perf_counter() - epoch_started,
                   **{f"train_{k}": v for k, v in train_metrics.items()},
                   **{f"validation_{k}": v for k, v in validation_metrics.items()}}
         history.append(record)
         state = {"model": model.state_dict(), "epoch": epoch,
                  "best_macro_f1": max(best_f1, validation_metrics["macro_f1"]),
-                 "history": history, "config": config, "classes": 51}
+                 "history": history, "config": config, "classes": 51,
+                 "optimizer": optimizer.state_dict(), "stage": stage,
+                 "provenance": provenance}
         torch.save(state, checkpoint_dir / f"{checkpoint_prefix}last.pt")
         if validation_metrics["macro_f1"] > best_f1:
             best_f1 = validation_metrics["macro_f1"]
@@ -129,14 +164,13 @@ def main() -> None:
         else:
             stale += 1
         print(json.dumps(record, indent=2))
+        with (report_dir / "training_history.csv").open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=history[0].keys())
+            writer.writeheader()
+            writer.writerows(history)
         if stale >= int(settings["patience"]):
             print("Early stopping")
             break
-    if history:
-        history_name = "smoke_training_history.csv" if args.smoke_test else "training_history.csv"
-        with (report_dir / history_name).open("w", newline="", encoding="utf-8") as handle:
-            writer = csv.DictWriter(handle, fieldnames=history[0].keys())
-            writer.writeheader(); writer.writerows(history)
 
 
 if __name__ == "__main__":
