@@ -1,6 +1,9 @@
 /mp4
 vernikos/
-THESIS_ROADMAP.md
+# Only the thesis manuscript and its rendered copies are private.
+/thesis/thesis_el.md
+/thesis/thesis_el.docx
+/thesis/thesis_el.pdf
 code/video_action_recognition/outputs/
 code/video_action_recognition/*.pose.npz
 code/video_action_recognition/*.model.png
