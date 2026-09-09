@@ -1,0 +1,121 @@
+{
+  "split": "validation",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "standard_deviation": "sample standard deviation (n-1)",
+  "methods": {
+    "scratch": {
+      "runs": [
+        {
+          "run": "xyz_scratch_seed42",
+          "epochs_completed": 25,
+          "best_epoch": 21,
+          "validation_accuracy": 0.8962824117463293,
+          "validation_macro_f1": 0.8964886393592145,
+          "train_accuracy_at_selected_epoch": 0.9714000665114733,
+          "recorded_epoch_minutes": 65.68995698499882,
+          "history_sha256": "2344759f1e7615912e96bce8193287cd70b150330ad36d3303b895746c33ac84",
+          "checkpoint_sha256": "5b4fe6b028721d19dcf8e909f9aaf3fe1b74a3b82ce4a0ed81948b692811b6c8"
+        },
+        {
+          "run": "xyz_scratch_seed43",
+          "epochs_completed": 16,
+          "best_epoch": 9,
+          "validation_accuracy": 0.880662293033427,
+          "validation_macro_f1": 0.8797610583581517,
+          "train_accuracy_at_selected_epoch": 0.9246425008313934,
+          "recorded_epoch_minutes": 43.354582744996875,
+          "history_sha256": "36ae8c99042266cb2de26e8f86d146b8fcc0e94768ac2fdaf4d8c91a05e5c702",
+          "checkpoint_sha256": "518a6c3be6b70c4031510161abb61fb4d7ca15350affdd39174b0f8c626450e0"
+        },
+        {
+          "run": "xyz_scratch_seed44",
+          "epochs_completed": 22,
+          "best_epoch": 15,
+          "validation_accuracy": 0.895032802249297,
+          "validation_macro_f1": 0.8956532312817131,
+          "train_accuracy_at_selected_epoch": 0.955703358829398,
+          "recorded_epoch_minutes": 58.63729283166467,
+          "history_sha256": "504a4021c0dca0d20bfb6bb467999f6796fb06e3445032a34c1422c28f329e34",
+          "checkpoint_sha256": "8fd57743c6d95a076863de338d816c445760bee3d5899b7e180e3297e2bff2e7"
+        }
+      ],
+      "validation_accuracy": {
+        "mean": 0.8906591690096844,
+        "sd": 0.00868006497310204
+      },
+      "validation_macro_f1": {
+        "mean": 0.8906343096663598,
+        "sd": 0.009425771701700385
+      },
+      "recorded_epoch_minutes": {
+        "mean": 55.89394418722012,
+        "sd": 11.417605131942835
+      }
+    },
+    "imagenet": {
+      "runs": [
+        {
+          "run": "xyz_imagenet_full_seed42",
+          "epochs_completed": 25,
+          "best_epoch": 18,
+          "validation_accuracy": 0.9044048734770385,
+          "validation_macro_f1": 0.9074053244216492,
+          "train_accuracy_at_selected_epoch": 0.9857665447289657,
+          "recorded_epoch_minutes": 66.74751865666961,
+          "history_sha256": "bdde73a4628f7ba34d738cd471521caaa4029de50173e8ba2d3aede3e5df519d",
+          "checkpoint_sha256": "3edef98ef50e078527f0476fc26fcb4ab5ed94ed0f39868167332e61c8a129c2"
+        },
+        {
+          "run": "xyz_imagenet_full_seed43",
+          "epochs_completed": 25,
+          "best_epoch": 23,
+          "validation_accuracy": 0.9106529209621993,
+          "validation_macro_f1": 0.9125635084843817,
+          "train_accuracy_at_selected_epoch": 0.9895576987030262,
+          "recorded_epoch_minutes": 66.77690072999977,
+          "history_sha256": "f1e6bb91cecec66823ac4f23857cc6cc4487d1a1ef9af11c978093d26d82fb46",
+          "checkpoint_sha256": "78c633c4e89746ae7eeb6c3e965bc0943079303f47b403818cfaabc1e8bcb212"
+        },
+        {
+          "run": "xyz_imagenet_full_seed44",
+          "epochs_completed": 22,
+          "best_epoch": 15,
+          "validation_accuracy": 0.908466104342393,
+          "validation_macro_f1": 0.9097609886838863,
+          "train_accuracy_at_selected_epoch": 0.9825074825407383,
+          "recorded_epoch_minutes": 58.536298903334924,
+          "history_sha256": "97761de67dd18efb5ca59824f9bd0307d9848483b1d0dda350298bbc63f3523a",
+          "checkpoint_sha256": "20fc4bd5d498c5215fa1df7a5bcf615e7b8c39432a3fef446ad2a4bfa5294b26"
+        }
+      ],
+      "validation_accuracy": {
+        "mean": 0.9078412995938769,
+        "sd": 0.0031705378210222274
+      },
+      "validation_macro_f1": {
+        "mean": 0.9099099405299724,
+        "sd": 0.002582315955803283
+      },
+      "recorded_epoch_minutes": {
+        "mean": 64.02023943000144,
+        "sd": 4.749254531141684
+      }
+    }
+  },
+  "paired_macro_f1_gains_pp": [
+    1.0916685062434706,
+    3.2802450126230065,
+    1.4107757402173182
+  ],
+  "mean_gain_pp": 1.9275630863612652,
+  "gain_sd_pp": 1.182272663948546,
+  "limitations": [
+    "Only three optimization seeds on one fixed data split.",
+    "Checkpoints selected using validation; no test results.",
+    "No statistical-significance or population-generalization claim."
+  ]
+}

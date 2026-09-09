@@ -1,0 +1,35 @@
+{
+  "seed": 42,
+  "split": "validation",
+  "selection": "maximum validation macro-F1",
+  "runs": [
+    {
+      "run": "xyz_scratch_seed42",
+      "epochs_completed": 25,
+      "best_epoch": 21,
+      "validation_accuracy": 0.8962824117463293,
+      "validation_macro_f1": 0.8964886393592145,
+      "train_accuracy_at_selected_epoch": 0.9714000665114733,
+      "recorded_epoch_minutes": 65.68995698499882,
+      "history_sha256": "2344759f1e7615912e96bce8193287cd70b150330ad36d3303b895746c33ac84",
+      "checkpoint_sha256": "5b4fe6b028721d19dcf8e909f9aaf3fe1b74a3b82ce4a0ed81948b692811b6c8"
+    },
+    {
+      "run": "xyz_imagenet_full_seed42",
+      "epochs_completed": 25,
+      "best_epoch": 18,
+      "validation_accuracy": 0.9044048734770385,
+      "validation_macro_f1": 0.9074053244216492,
+      "train_accuracy_at_selected_epoch": 0.9857665447289657,
+      "recorded_epoch_minutes": 66.74751865666961,
+      "history_sha256": "bdde73a4628f7ba34d738cd471521caaa4029de50173e8ba2d3aede3e5df519d",
+      "checkpoint_sha256": "3edef98ef50e078527f0476fc26fcb4ab5ed94ed0f39868167332e61c8a129c2"
+    }
+  ],
+  "macro_f1_gain_percentage_points": 1.0916685062434706,
+  "limitations": [
+    "One seed; no statistical significance claim.",
+    "Epoch time excludes startup and checkpoint writes.",
+    "Validation selection is not final test evaluation."
+  ]
+}
