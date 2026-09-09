@@ -6,6 +6,7 @@ import sys
 import time
 import hashlib
 import subprocess
+import shutil
 from pathlib import Path
 
 import torch
@@ -21,15 +22,25 @@ from src.dataset import SkeletonImageDataset
 from src.metrics import classification_summary
 from src.model import configure_trainable, create_model, set_training_mode, training_stage
 from src.reproducibility import set_seed
+from src.pacing import LaptopPacing
+
+
+def save_checkpoint(state, path):
+    temporary = path.with_suffix(".tmp")
+    torch.save(state, temporary)
+    temporary.replace(path)
 
 
 def run_epoch(model, loader, criterion, device, optimizer=None,
-              phase: str = "train", epoch: int = 0, total_epochs: int = 0):
+              phase: str = "train", epoch: int = 0, total_epochs: int = 0,
+              pacing=None):
     training = optimizer is not None
     set_training_mode(model, training)
     total_loss, truth, predictions = 0.0, [], []
     print(f"Epoch {epoch + 1}/{total_epochs} - {phase} ({len(loader)} batches)")
     for batch_number, (images, labels, _, _) in enumerate(loader, 1):
+        if pacing is not None:
+            pacing.wait()
         images, labels = images.to(device), labels.to(device)
         if training:
             optimizer.zero_grad(set_to_none=True)
@@ -68,6 +79,10 @@ def main() -> None:
                         help="New experiment directory name; existing runs are never overwritten")
     parser.add_argument("--epochs", type=int)
     parser.add_argument("--seed", type=int)
+    parser.add_argument("--batch-delay", type=float, default=0.0)
+    parser.add_argument("--temperature-limit", type=int)
+    parser.add_argument("--workers", type=int)
+    parser.add_argument("--cpu-threads", type=int)
     args = parser.parse_args()
     config = load_config(args.config)
     if args.seed is not None:
@@ -76,11 +91,20 @@ def main() -> None:
         parser.error("--run-name must contain only letters, digits, underscores or hyphens")
     if args.epochs is not None and args.epochs < 1:
         parser.error("--epochs must be positive")
-    if args.resume:
-        parser.error("Exact resume is not yet supported; use a new run to avoid resetting optimizer state silently")
+    if args.batch_delay < 0 or (args.workers is not None and args.workers < 0):
+        parser.error("Batch delay and worker count cannot be negative")
+    if args.cpu_threads is not None:
+        if args.cpu_threads < 1:
+            parser.error("CPU thread count must be positive")
+        torch.set_num_threads(args.cpu_threads)
     ensure_output_dirs(config)
     set_seed(int(config["seed"]))
     device = torch.device(args.device)
+    pacing = LaptopPacing(device, args.batch_delay, args.temperature_limit)
+    if args.temperature_limit is not None:
+        if device.type != "cuda" or not 50 <= args.temperature_limit <= 85:
+            parser.error("Temperature limit requires CUDA and a value between 50 and 85 C")
+        print(f"GPU temperature: {pacing.temperature()} C", flush=True)
     manifest_dir = resolve_path(config, "manifest_dir")
     generated_dir = resolve_path(config, "generated_dir")
     checkpoint_dir = resolve_path(config, "checkpoint_dir")
@@ -103,6 +127,23 @@ def main() -> None:
         "torch_version": torch.__version__,
         "device": str(device),
     }
+    checkpoint = None
+    if args.resume:
+        checkpoint = torch.load(args.resume, map_location=device, weights_only=False)
+        previous = checkpoint["provenance"]
+        for key in ("input_sha256", "config"):
+            if previous[key] != provenance[key]:
+                raise ValueError(f"Resume settings differ: {key}")
+        for key in ("strategy", "no_pretrained", "seed", "smoke_test", "epochs"):
+            if previous["arguments"][key] != provenance["arguments"][key]:
+                raise ValueError(f"Resume argument differs: {key}")
+        if "optimizer" not in checkpoint:
+            raise ValueError("Checkpoint has no optimizer state")
+        provenance["resume_note"] = (
+            "Model and optimizer restored at epoch boundary. Data order is reseeded; "
+            "not a bitwise continuation. Timing after resume includes laptop pacing.")
+        provenance["parent_checkpoint_sha256"] = hashlib.sha256(args.resume.read_bytes()).hexdigest()
+        print(provenance["resume_note"], flush=True)
     (report_dir / "provenance.json").write_text(
         json.dumps(provenance, indent=2), encoding="utf-8")
     checkpoint_prefix = "smoke_" if args.smoke_test else ""
@@ -113,12 +154,21 @@ def main() -> None:
         train_data = Subset(train_data, range(min(8, len(train_data))))
         val_data = Subset(val_data, range(min(8, len(val_data))))
     loader_args = {"batch_size": 4 if args.smoke_test else int(settings["batch_size"]),
-                   "num_workers": 0 if args.smoke_test else int(settings["workers"]),
+                   "num_workers": 0 if args.smoke_test else (
+                       args.workers if args.workers is not None else int(settings["workers"])),
                    "pin_memory": device.type == "cuda"}
     train_loader = DataLoader(train_data, shuffle=True, **loader_args)
     val_loader = DataLoader(val_data, shuffle=False, **loader_args)
-    model = create_model(pretrained=not args.no_pretrained).to(device)
+    model = create_model(pretrained=checkpoint is None and not args.no_pretrained).to(device)
     start_epoch, best_f1, history = 0, -1.0, []
+    if checkpoint is not None:
+        model.load_state_dict(checkpoint["model"])
+        start_epoch = checkpoint["epoch"] + 1
+        history = list(checkpoint["history"])
+        best_f1 = checkpoint["best_macro_f1"]
+        previous_best = args.resume.parent / "best.pt"
+        shutil.copy2(previous_best, checkpoint_dir / "best.pt")
+        print(f"Continuing at epoch {start_epoch + 1}", flush=True)
 
     head_epochs = 1 if args.smoke_test else int(settings["head_epochs"])
     finetune_epochs = 0 if args.smoke_test else int(settings["finetune_epochs"])
@@ -128,6 +178,10 @@ def main() -> None:
     criterion = nn.CrossEntropyLoss()
     optimizer, current_stage = None, None
     stale = 0
+    if history:
+        best_index = max(range(len(history)),
+                         key=lambda index: history[index]["validation_macro_f1"])
+        stale = len(history) - best_index - 1
     for epoch in range(start_epoch, total_epochs):
         epoch_started = time.perf_counter()
         stage = training_stage(epoch, head_epochs, not args.no_pretrained, args.strategy)
@@ -138,13 +192,16 @@ def main() -> None:
             optimizer = AdamW((p for p in model.parameters() if p.requires_grad),
                               lr=lr, weight_decay=float(settings["weight_decay"]))
             current_stage = stage
+            if checkpoint is not None and checkpoint["stage"] == stage:
+                optimizer.load_state_dict(checkpoint["optimizer"])
+            checkpoint = None
         train_metrics = run_epoch(
             model, train_loader, criterion, device, optimizer,
-            phase="train", epoch=epoch, total_epochs=total_epochs,
+            phase="train", epoch=epoch, total_epochs=total_epochs, pacing=pacing,
         )
         validation_metrics = run_epoch(
             model, val_loader, criterion, device,
-            phase="validation", epoch=epoch, total_epochs=total_epochs,
+            phase="validation", epoch=epoch, total_epochs=total_epochs, pacing=pacing,
         )
         record = {"epoch": epoch, "stage": stage,
                   "seconds": time.perf_counter() - epoch_started,
@@ -156,11 +213,11 @@ def main() -> None:
                  "history": history, "config": config, "classes": 51,
                  "optimizer": optimizer.state_dict(), "stage": stage,
                  "provenance": provenance}
-        torch.save(state, checkpoint_dir / f"{checkpoint_prefix}last.pt")
+        save_checkpoint(state, checkpoint_dir / f"{checkpoint_prefix}last.pt")
         if validation_metrics["macro_f1"] > best_f1:
             best_f1 = validation_metrics["macro_f1"]
             stale = 0
-            torch.save(state, checkpoint_dir / f"{checkpoint_prefix}best.pt")
+            save_checkpoint(state, checkpoint_dir / f"{checkpoint_prefix}best.pt")
         else:
             stale += 1
         print(json.dumps(record, indent=2))

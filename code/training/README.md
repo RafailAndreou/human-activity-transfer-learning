@@ -56,9 +56,18 @@ Each run has separate checkpoint/report directories under its name.
 Existing directories are rejected. Provenance records config, code commit,
 input hashes, arguments and PyTorch version. History is saved after every epoch.
 Frozen BatchNorm statistics remain fixed in partial-training modes.
-The legacy `--resume` option now fails explicitly: restoring model weights
-without complete optimizer/random-state restoration is not an exact continuation.
-Checkpoint optimizer state is saved, but exact resume remains future work.
+The `--resume` option restores weights, optimizer, epoch and history into a new
+run folder, checking that input files and scientific settings agree. Data order
+is reseeded because historical checkpoints did not save random state. This is
+an epoch-boundary continuation, not a bitwise reproduction of an uninterrupted run.
+
+For an interrupted laptop run, use script 13 with `--source-run` and a new
+`--run-name`. It shows progress, logs output, uses no loader subprocesses and
+one CPU compute thread, and waits 0.15 seconds between batches. It checks GPU
+temperature every ten seconds and pauses at 75 C until it reaches 65 C.
+This monitors GPU temperature only, not CPU or chassis temperature. Cooling
+pauses and pacing make its elapsed times unsuitable for direct speed comparisons
+with unpaced runs. It continues one experiment, not the whole queue.
 
 To evaluate a selected new run, pass its checkpoint explicitly to script 06.
 The historical root-level best.pt is preserved. Freeze model selection before
