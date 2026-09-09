@@ -1,0 +1,12 @@
+{
+  "input_sha256": {
+    "train.csv": "4d35bee49a67ffeb82dceb5a04d678c9582949bfb36d7eb34124c6d0d913647a",
+    "validation.csv": "e07b6d95af86b19feea8a1346e2c32690f70ddabb50e2a405141d74cf9110dde",
+    "normalization.json": "05d7e154449cd30e886e6dcc4397fba2e2e26b3b3de6856cf2a16296392812a3"
+  },
+  "run_commits": {
+    "xyz_scratch_seed42": "82e51f720878f614a5639413b689a67cee49fee1",
+    "xyz_imagenet_full_seed42": "82e51f720878f614a5639413b689a67cee49fee1"
+  },
+  "torch_version": "2.11.0+cu128"
+}
