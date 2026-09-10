@@ -32,6 +32,7 @@ python .\code\training\scripts\06_evaluate.py
 python .\code\training\scripts\07_predict.py path\to\sample.csv
 python .\code\training\scripts\08_export_model.py
 python .\code\training\scripts\14_report_experiment_status.py --output .\docs\experiments
+python .\code\training\scripts\16_report_dataset_audit.py --output .\docs\experiments
 ```
 
 Before processing the full dataset, use a disposable miniature run:

@@ -1,0 +1,89 @@
+{
+  "scope": "Local converted PKU skeleton CSV collection and recording-disjoint manifests.",
+  "raw_collection": {
+    "files": 21455,
+    "frames": 2469276,
+    "mean_frames_per_clip": 115.09093451409927,
+    "recordings": 357,
+    "classes": 51,
+    "structural_or_numeric_errors": 0,
+    "one_person_clips": 19696,
+    "two_person_clips": 1759,
+    "least_frequent_class": {
+      "class_id": 14,
+      "samples": 210
+    },
+    "most_frequent_class": {
+      "class_id": 29,
+      "samples": 921
+    },
+    "cameras": {
+      "L": {
+        "files": 7151,
+        "frames": 831407,
+        "one_person": 6550,
+        "two_people": 601
+      },
+      "M": {
+        "files": 7152,
+        "frames": 849479,
+        "one_person": 6577,
+        "two_people": 575
+      },
+      "R": {
+        "files": 7152,
+        "frames": 788390,
+        "one_person": 6569,
+        "two_people": 583
+      }
+    }
+  },
+  "splits": {
+    "train": {
+      "samples": 15035,
+      "recordings": 250,
+      "camera_counts": {
+        "R": 5012,
+        "L": 5011,
+        "M": 5012
+      },
+      "represented_classes": 51
+    },
+    "validation": {
+      "samples": 3201,
+      "recordings": 53,
+      "camera_counts": {
+        "M": 1067,
+        "R": 1067,
+        "L": 1067
+      },
+      "represented_classes": 51
+    },
+    "test": {
+      "samples": 3219,
+      "recordings": 54,
+      "camera_counts": {
+        "M": 1073,
+        "L": 1073,
+        "R": 1073
+      },
+      "represented_classes": 51
+    }
+  },
+  "verified_in_separate_input_audit": [
+    "unique sample IDs within each split",
+    "no sample or recording overlap between splits",
+    "class IDs 1-51 and consistent zero-based indices",
+    "all expected XYZ images present"
+  ],
+  "limitations": [
+    "Counts describe the local converted collection, not a fresh extraction from original videos.",
+    "Recording-disjoint does not prove subject-disjoint or official cross-view evaluation.",
+    "Structural validation does not measure pose-estimation noise or label correctness.",
+    "Camera filename equality is not used as a synchronization check because segment IDs differ by view."
+  ],
+  "source_sha256": {
+    "audit.json": "f32c22b75cb1305aba27368d70724873b97b8b41b25f0b977145a307cdf94811",
+    "split_summary.json": "8b924e2fec23b35b1c9d8ab8a14e447904376cf2411d1f87941ae8b853b860a1"
+  }
+}
