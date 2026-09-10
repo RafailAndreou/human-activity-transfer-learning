@@ -31,6 +31,7 @@ python .\code\training\scripts\05_train.py --run-name xyz_staged_seed42
 python .\code\training\scripts\06_evaluate.py
 python .\code\training\scripts\07_predict.py path\to\sample.csv
 python .\code\training\scripts\08_export_model.py
+python .\code\training\scripts\14_report_experiment_status.py --output .\docs\experiments
 ```
 
 Before processing the full dataset, use a disposable miniature run:
@@ -81,3 +82,6 @@ evaluating test data.
 - Training never reads the test manifest.
 - Evaluation writes machine-readable predictions and per-camera metrics.
 - Every generation stage is deterministic and restartable.
+- The experiment-status report distinguishes completed, interrupted and missing runs
+  from their histories, provenance and logs; it does not infer completion from a
+  directory or checkpoint alone.

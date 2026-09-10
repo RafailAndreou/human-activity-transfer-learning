@@ -1,0 +1,151 @@
+{
+  "scope": "Validation experiments only; smoke tests and historical baselines excluded.",
+  "runs": [
+    {
+      "experiment": "E1",
+      "description": "XYZ, \u03c4\u03c5\u03c7\u03b1\u03af\u03b1 \u03b1\u03c1\u03c7\u03b9\u03ba\u03bf\u03c0\u03bf\u03af\u03b7\u03c3\u03b7, \u03cc\u03bb\u03b1 \u03c4\u03b1 \u03b2\u03ac\u03c1\u03b7",
+      "seed": 42,
+      "status": "complete",
+      "run": "xyz_scratch_seed42",
+      "epochs_completed": 25,
+      "epochs_requested": 25,
+      "best_epoch": 21,
+      "validation_macro_f1": 0.8964886393592145
+    },
+    {
+      "experiment": "E1",
+      "description": "XYZ, \u03c4\u03c5\u03c7\u03b1\u03af\u03b1 \u03b1\u03c1\u03c7\u03b9\u03ba\u03bf\u03c0\u03bf\u03af\u03b7\u03c3\u03b7, \u03cc\u03bb\u03b1 \u03c4\u03b1 \u03b2\u03ac\u03c1\u03b7",
+      "seed": 43,
+      "status": "complete",
+      "run": "xyz_scratch_seed43",
+      "epochs_completed": 16,
+      "epochs_requested": 25,
+      "best_epoch": 9,
+      "validation_macro_f1": 0.8797610583581517
+    },
+    {
+      "experiment": "E1",
+      "description": "XYZ, \u03c4\u03c5\u03c7\u03b1\u03af\u03b1 \u03b1\u03c1\u03c7\u03b9\u03ba\u03bf\u03c0\u03bf\u03af\u03b7\u03c3\u03b7, \u03cc\u03bb\u03b1 \u03c4\u03b1 \u03b2\u03ac\u03c1\u03b7",
+      "seed": 44,
+      "status": "complete",
+      "run": "xyz_scratch_seed44",
+      "epochs_completed": 22,
+      "epochs_requested": 25,
+      "best_epoch": 15,
+      "validation_macro_f1": 0.8956532312817131
+    },
+    {
+      "experiment": "E2",
+      "description": "XYZ, ImageNet, \u03cc\u03bb\u03b1 \u03c4\u03b1 \u03b2\u03ac\u03c1\u03b7",
+      "seed": 42,
+      "status": "complete",
+      "run": "xyz_imagenet_full_seed42",
+      "epochs_completed": 25,
+      "epochs_requested": 25,
+      "best_epoch": 18,
+      "validation_macro_f1": 0.9074053244216492
+    },
+    {
+      "experiment": "E2",
+      "description": "XYZ, ImageNet, \u03cc\u03bb\u03b1 \u03c4\u03b1 \u03b2\u03ac\u03c1\u03b7",
+      "seed": 43,
+      "status": "complete",
+      "run": "xyz_imagenet_full_seed43",
+      "epochs_completed": 25,
+      "epochs_requested": 25,
+      "best_epoch": 23,
+      "validation_macro_f1": 0.9125635084843817
+    },
+    {
+      "experiment": "E2",
+      "description": "XYZ, ImageNet, \u03cc\u03bb\u03b1 \u03c4\u03b1 \u03b2\u03ac\u03c1\u03b7",
+      "seed": 44,
+      "status": "complete",
+      "run": "xyz_imagenet_full_seed44",
+      "epochs_completed": 22,
+      "epochs_requested": 25,
+      "best_epoch": 15,
+      "validation_macro_f1": 0.9097609886838863
+    },
+    {
+      "experiment": "E3",
+      "description": "XYZ, ImageNet, \u03bc\u03cc\u03bd\u03bf \u03ba\u03b5\u03c6\u03b1\u03bb\u03ae",
+      "seed": 42,
+      "status": "complete",
+      "run": "xyz_imagenet_head_seed42",
+      "epochs_completed": 25,
+      "epochs_requested": 25,
+      "best_epoch": 24,
+      "validation_macro_f1": 0.7382232872421862
+    },
+    {
+      "experiment": "E3",
+      "description": "XYZ, ImageNet, \u03bc\u03cc\u03bd\u03bf \u03ba\u03b5\u03c6\u03b1\u03bb\u03ae",
+      "seed": 43,
+      "status": "complete",
+      "run": "xyz_imagenet_head_seed43_continued",
+      "epochs_completed": 25,
+      "epochs_requested": 25,
+      "best_epoch": 23,
+      "validation_macro_f1": 0.7392065669842733,
+      "continuation": "epoch-boundary; not bitwise identical"
+    },
+    {
+      "experiment": "E3",
+      "description": "XYZ, ImageNet, \u03bc\u03cc\u03bd\u03bf \u03ba\u03b5\u03c6\u03b1\u03bb\u03ae",
+      "seed": 44,
+      "status": "not_started",
+      "run": null
+    },
+    {
+      "experiment": "E4",
+      "description": "XYZ, ImageNet, \u03c4\u03b5\u03bb\u03b5\u03c5\u03c4\u03b1\u03af\u03bf block \u03ba\u03b1\u03b9 \u03ba\u03b5\u03c6\u03b1\u03bb\u03ae",
+      "seed": 42,
+      "status": "complete",
+      "run": "xyz_imagenet_partial_seed42",
+      "epochs_completed": 25,
+      "epochs_requested": 25,
+      "best_epoch": 18,
+      "validation_macro_f1": 0.8738000532700902
+    },
+    {
+      "experiment": "E4",
+      "description": "XYZ, ImageNet, \u03c4\u03b5\u03bb\u03b5\u03c5\u03c4\u03b1\u03af\u03bf block \u03ba\u03b1\u03b9 \u03ba\u03b5\u03c6\u03b1\u03bb\u03ae",
+      "seed": 43,
+      "status": "not_started",
+      "run": null
+    },
+    {
+      "experiment": "E4",
+      "description": "XYZ, ImageNet, \u03c4\u03b5\u03bb\u03b5\u03c5\u03c4\u03b1\u03af\u03bf block \u03ba\u03b1\u03b9 \u03ba\u03b5\u03c6\u03b1\u03bb\u03ae",
+      "seed": 44,
+      "status": "not_started",
+      "run": null
+    },
+    {
+      "experiment": "E5\u2013E6",
+      "description": "\u039a\u03af\u03bd\u03b7\u03c3\u03b7, \u03c4\u03c5\u03c7\u03b1\u03af\u03b1 \u03b1\u03c1\u03c7\u03b9\u03ba\u03bf\u03c0\u03bf\u03af\u03b7\u03c3\u03b7 \u03ba\u03b1\u03b9 ImageNet",
+      "seed": null,
+      "status": "not_started",
+      "run": null
+    },
+    {
+      "experiment": "E7\u2013E8",
+      "description": "FFT magnitude, \u03c4\u03c5\u03c7\u03b1\u03af\u03b1 \u03b1\u03c1\u03c7\u03b9\u03ba\u03bf\u03c0\u03bf\u03af\u03b7\u03c3\u03b7 \u03ba\u03b1\u03b9 ImageNet",
+      "seed": null,
+      "status": "not_started",
+      "run": null
+    }
+  ],
+  "summary": {
+    "completed_seed_runs": 9,
+    "planned_seed_runs": 12,
+    "interrupted_seed_runs": 0,
+    "not_started_seed_runs": 3,
+    "representation_groups_not_started": [
+      "E5\u2013E6",
+      "E7\u2013E8"
+    ],
+    "final_test_evaluation": "not_run"
+  }
+}
