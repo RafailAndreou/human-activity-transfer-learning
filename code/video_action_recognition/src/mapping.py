@@ -11,8 +11,9 @@ def mediapipe_to_pku(sequence: PoseSequence | np.ndarray) -> np.ndarray:
     if source.ndim != 3 or source.shape[1:] != (33, 3):
         raise ValueError(f"Expected (frames, 33, 3), got {source.shape}")
 
-    # MediaPipe world Y points down and Z points toward/away opposite Kinect's
-    # convention. Align to Kinect: X right, Y up, Z away from camera.
+    # Legacy mapping: retain X, invert Y/Z. This conversion is NOT yet
+    # validated across capture systems. Kinect camera X grows to sensor-left;
+    # compare labelled camera sequences before changing this convention.
     mp_world = source.astype(np.float32, copy=True)
     mp_world[..., 1:] *= -1
     target = np.zeros((len(source), 2, 25, 3), dtype=np.float32)
