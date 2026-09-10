@@ -38,3 +38,19 @@
   Πρωτογενής πηγή για προσαρμογή όταν source και target ακολουθούν
   διαφορετικές αλλά σχετικές κατανομές. Η παρούσα υλοποίηση δεν εφαρμόζει
   DANN· χρησιμοποιεί επιβλεπόμενο fine-tuning αν συλλεχθούν webcam δείγματα.
+- **A New Representation of Skeleton Sequences for 3D Action Recognition**
+  (Ke et al., 2017).
+  https://openaccess.thecvf.com/content_cvpr_2017/html/Ke_A_New_Representation_CVPR_2017_paper.html
+  Πρωτογενής πηγή για εναλλακτική μετατροπή τροχιών σκελετού σε clips με
+  κυλινδρικές συντεταγμένες και πολλαπλές χωρικές σχέσεις.
+- **View Adaptive Recurrent Neural Networks for High Performance Human Action
+  Recognition From Skeleton Data** (Zhang et al., 2017).
+  https://openaccess.thecvf.com/content_iccv_2017/html/Zhang_View_Adaptive_Recurrent_ICCV_2017_paper.html
+  Πρωτογενής πηγή για end-to-end προσαρμογή οπτικής γωνίας με recurrent
+  μοντέλο. Δεν εφαρμόζεται στην παρούσα υλοποίηση.
+- **Two-Stream Adaptive Graph Convolutional Networks for Skeleton-Based Action
+  Recognition** (Shi et al., 2019).
+  https://openaccess.thecvf.com/content_CVPR_2019/html/Shi_Two-Stream_Adaptive_Graph_Convolutional_Networks_for_Skeleton-Based_Action_Recognition_CVPR_2019_paper.html
+  Πρωτογενής πηγή για προσαρμοζόμενη τοπολογία γράφου και χωριστά ρεύματα
+  αρθρώσεων/οστών. Αναφέρεται ως ισχυρότερη εναλλακτική, όχι ως πειραματικό
+  baseline της εργασίας.
