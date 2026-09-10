@@ -9,6 +9,15 @@ This is a zero-shot cross-device experiment. Kinect and MediaPipe have different
 coordinate/noise distributions, so prediction accuracy must be measured and will
 likely require fine-tuning on labeled MediaPipe clips.
 
+The baseline is now explicitly `xyz_imagenet_full_seed42/best.pt`, from the
+documented full-fine-tuning experiment (seed 42 fixed for the demo, not selected
+as the best seed). It does not silently fall back to the older root `best.pt`.
+An existing `webcam_best.pt` still takes precedence. The selected checkpoint is
+printed at startup; `--checkpoint` overrides it. A recorded normalization hash
+must match the local normalization file. Legacy/adapted checkpoints without
+that record emit an unverified-compatibility warning. Matching these checks
+does not establish Kinect-to-MediaPipe coordinate equivalence or webcam accuracy.
+
 ## Commands
 
 From the repository root with `.venv` activated:

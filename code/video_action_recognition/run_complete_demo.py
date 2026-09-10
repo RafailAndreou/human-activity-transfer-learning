@@ -79,6 +79,7 @@ def main() -> None:
         help="use a live camera (default index: 0)",
     )
     args = parser.parse_args()
+    print(f"Checkpoint: {args.checkpoint.resolve()}", flush=True)
     if args.video is not None and args.camera is not None:
         parser.error("choose either a video path or --camera, not both")
 
