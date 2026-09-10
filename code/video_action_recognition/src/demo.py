@@ -10,7 +10,8 @@ import mediapipe as mp
 import numpy as np
 
 from .constants import MEDIAPIPE_CONNECTIONS
-from .extraction import PoseSequence, _interpolate_missing, _landmark_array, extract_video
+from .extraction import PoseSequence, _landmark_array, extract_video
+from .live_window import LivePoseWindow
 from .mapping import mediapipe_to_pku
 from .paths import DEFAULT_CHECKPOINT, DEFAULT_MODEL_ASSET, mediapipe_safe_model_path
 from .predictor import ActionPredictor, ActionPrediction
@@ -118,6 +119,7 @@ def run_live_demo(
     confidence_threshold: float = 0.35,
 ) -> None:
     """Predict actions continuously from a webcam until Escape is pressed."""
+    window = LivePoseWindow(window_seconds)
     model_path = Path(model_asset).resolve()
     if not model_path.is_file():
         raise FileNotFoundError(f"MediaPipe model asset not found: {model_path}")
@@ -127,15 +129,8 @@ def run_live_demo(
     if not capture.isOpened():
         raise ValueError(f"Cannot open camera {camera_index}")
 
-    fps = float(capture.get(cv2.CAP_PROP_FPS)) or 30.0
     width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
     height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    max_frames = max(30, round(fps * window_seconds))
-    min_frames = max(15, round(fps))
-    world_frames: deque[np.ndarray] = deque(maxlen=max_frames)
-    image_frames: deque[np.ndarray] = deque(maxlen=max_frames)
-    visibility_frames: deque[np.ndarray] = deque(maxlen=max_frames)
-    detected_frames: deque[bool] = deque(maxlen=max_frames)
     prediction_history: deque[list[ActionPrediction]] = deque(maxlen=5)
     try:
         predictor = ActionPredictor(checkpoint, device)
@@ -161,47 +156,39 @@ def run_live_demo(
                 ok, frame = capture.read()
                 if not ok:
                     break
+                captured_at = time.perf_counter()
                 rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                 image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
                 timestamp_ms = max(
                     previous_timestamp + 1,
-                    int((time.perf_counter() - started_at) * 1000),
+                    int((captured_at - started_at) * 1000),
                 )
                 previous_timestamp = timestamp_ms
                 result = landmarker.detect_for_video(image, timestamp_ms)
                 found = bool(result.pose_world_landmarks and result.pose_landmarks)
-                detected_frames.append(found)
                 if found:
                     world, visibility = _landmark_array(result.pose_world_landmarks[0])
                     normalized, _ = _landmark_array(result.pose_landmarks[0])
                     _draw_live_pose(frame, result.pose_landmarks[0])
-                else:
-                    world = np.zeros((33, 3), dtype=np.float32)
-                    normalized = np.zeros((33, 3), dtype=np.float32)
-                    visibility = np.zeros(33, dtype=np.float32)
-                world_frames.append(world)
-                image_frames.append(normalized)
-                visibility_frames.append(visibility)
+                    if window.append(captured_at, world, normalized, visibility):
+                        prediction = None
+                        prediction_history.clear()
 
                 now = time.perf_counter()
                 # Never keep an old action visible after tracking is lost.
                 if not found:
                     prediction = None
                     prediction_history.clear()
-                    world_frames.clear()
-                    image_frames.clear()
-                    visibility_frames.clear()
-                    detected_frames.clear()
-                enough_pose = found and sum(detected_frames) >= min_frames
-                if (len(world_frames) >= min_frames and enough_pose
+                    window.clear()
+                if (window.ready
                         and now - last_prediction_at >= prediction_interval):
-                    detected = np.asarray(detected_frames, dtype=bool)
+                    world_samples, image_samples, visibility_samples, measured_fps = window.arrays()
                     sequence = PoseSequence(
-                        world=_interpolate_missing(np.asarray(world_frames), detected),
-                        image=_interpolate_missing(np.asarray(image_frames), detected),
-                        visibility=np.asarray(visibility_frames),
-                        detected=detected,
-                        fps=fps,
+                        world=world_samples,
+                        image=image_samples,
+                        visibility=visibility_samples,
+                        detected=np.ones(len(world_samples), dtype=bool),
+                        fps=measured_fps,
                         frame_width=width,
                         frame_height=height,
                         source=f"camera:{camera_index}",
@@ -224,7 +211,7 @@ def run_live_demo(
                 cv2.rectangle(frame, (0, 0), (width, 86), (20, 20, 20), -1)
                 cv2.putText(frame, status, (18, 37), cv2.FONT_HERSHEY_SIMPLEX,
                             0.75, color, 2, cv2.LINE_AA)
-                buffered = len(world_frames) / fps
+                buffered = window.duration
                 cv2.putText(frame, f"Live camera {camera_index} | buffer {buffered:.1f}s | ESC to exit",
                             (18, 70), cv2.FONT_HERSHEY_SIMPLEX, 0.52,
                             (220, 220, 220), 1, cv2.LINE_AA)

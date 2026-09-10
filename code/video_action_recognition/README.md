@@ -44,9 +44,12 @@ python .\code\video_action_recognition\run_complete_demo.py
 ```
 
 Choose **Select video file** or **Use live camera** in the startup window. Live
-mode uses a rolling movement window sized for roughly three seconds at the
-camera's reported frame rate, updates its prediction about twice per second,
-and smooths recent results. Actual window duration depends on processing speed.
+mode uses a three-second movement window measured using frame-read timestamps,
+resamples observations uniformly in time, and updates predictions at most twice
+per second. It requires a complete window with at least 15 observations.
+Processing gaps longer than half a second restart collection to avoid bridging
+missing motion. These timestamps measure frame reads, not sensor exposure time;
+camera buffering can still add latency.
 It waits for three prediction updates and requires at least 60% agreement.
 Losing the pose clears the window and old prediction immediately. Press Escape
 to close it. Displayed scores are heuristic model scores, not calibrated
