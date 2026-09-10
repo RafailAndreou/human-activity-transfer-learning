@@ -13,6 +13,7 @@ def main():
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--comparison", choices=("initialization", "strategy"),
                         default="initialization")
+    parser.add_argument("--representation", choices=("xyz", "motion", "fft"), default="xyz")
     args = parser.parse_args()
     if len(set(args.seeds)) != len(args.seeds) or any(seed < 0 for seed in args.seeds):
         parser.error("Seeds must be distinct non-negative integers")
@@ -22,7 +23,7 @@ def main():
                ("imagenet_full", "all", [])) if args.comparison == "initialization" else (
                ("imagenet_head", "head", []),
                ("imagenet_partial", "finetune", []))
-    experiments = [(f"xyz_{method}_seed{seed}", seed, strategy, extra)
+    experiments = [(f"{args.representation}_{method}_seed{seed}", seed, strategy, extra)
                    for seed in args.seeds for method, strategy, extra in methods]
     # Check both targets before starting a potentially long experiment.
     for name, _, _, _ in experiments:
@@ -37,6 +38,7 @@ def main():
             sys.executable, "-B", "-u", str(root / "scripts" / "05_train.py"),
             "--run-name", name, "--strategy", strategy, "--epochs", "25",
             "--seed", str(seed), "--device", "cuda", *extra,
+            "--representation", args.representation,
         ]
         if args.dry_run:
             print(subprocess.list2cmdline(command))

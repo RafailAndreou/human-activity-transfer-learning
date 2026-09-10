@@ -23,6 +23,8 @@ from src.metrics import classification_summary
 from src.model import configure_trainable, create_model, set_training_mode, training_stage
 from src.reproducibility import set_seed
 from src.pacing import LaptopPacing
+from src.transforms import (REPRESENTATIONS, normalization_path,
+                            representation_directory)
 
 
 def save_checkpoint(state, path):
@@ -83,6 +85,7 @@ def main() -> None:
     parser.add_argument("--temperature-limit", type=int)
     parser.add_argument("--workers", type=int)
     parser.add_argument("--cpu-threads", type=int)
+    parser.add_argument("--representation", choices=REPRESENTATIONS, default="xyz")
     args = parser.parse_args()
     config = load_config(args.config)
     if args.seed is not None:
@@ -106,7 +109,8 @@ def main() -> None:
             parser.error("Temperature limit requires CUDA and a value between 50 and 85 C")
         print(f"GPU temperature: {pacing.temperature()} C", flush=True)
     manifest_dir = resolve_path(config, "manifest_dir")
-    generated_dir = resolve_path(config, "generated_dir")
+    generated_dir = representation_directory(
+        resolve_path(config, "generated_dir"), args.representation)
     checkpoint_dir = resolve_path(config, "checkpoint_dir")
     report_dir = resolve_path(config, "report_dir")
     checkpoint_dir = checkpoint_dir / args.run_name
@@ -116,14 +120,19 @@ def main() -> None:
     checkpoint_dir.mkdir()
     report_dir.mkdir()
     settings = config["training"]
+    bounds_path = normalization_path(manifest_dir, args.representation)
     provenance = {
         "arguments": {key: str(value) if isinstance(value, Path) else value
                       for key, value in vars(args).items()},
         "config": json.loads(json.dumps(config, default=str)),
         "git_commit": subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-        "input_sha256": {name: hashlib.sha256((manifest_dir / name).read_bytes()).hexdigest()
-                         for name in ("train.csv", "validation.csv", "normalization.json")},
+        "input_sha256": {
+            "train.csv": hashlib.sha256((manifest_dir / "train.csv").read_bytes()).hexdigest(),
+            "validation.csv": hashlib.sha256(
+                (manifest_dir / "validation.csv").read_bytes()).hexdigest(),
+            bounds_path.name: hashlib.sha256(bounds_path.read_bytes()).hexdigest(),
+        },
         "torch_version": torch.__version__,
         "device": str(device),
     }
@@ -134,6 +143,9 @@ def main() -> None:
         for key in ("input_sha256", "config"):
             if previous[key] != provenance[key]:
                 raise ValueError(f"Resume settings differ: {key}")
+        previous_representation = previous["arguments"].get("representation", "xyz")
+        if previous_representation != args.representation:
+            raise ValueError("Resume settings differ: representation")
         for key in ("strategy", "no_pretrained", "seed", "smoke_test", "epochs"):
             if previous["arguments"][key] != provenance["arguments"][key]:
                 raise ValueError(f"Resume argument differs: {key}")

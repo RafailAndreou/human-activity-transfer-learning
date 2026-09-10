@@ -53,6 +53,22 @@ python .\code\training\scripts\05_train.py --run-name xyz_scratch_seed42 --no-pr
 python .\code\training\scripts\05_train.py --run-name xyz_imagenet_full_seed42 --strategy all --epochs 25 --seed 42
 ```
 
+The default representation is `xyz`. Two controlled alternatives use the same
+manifests and separate training-only normalization files/output folders:
+
+```powershell
+python .\code\training\scripts\03_generate_skeleton_images.py --representation motion
+python .\code\training\scripts\03_generate_skeleton_images.py --representation fft
+python .\code\training\scripts\04_verify_generated_data.py --representation motion
+python .\code\training\scripts\10_run_initialization_comparison.py --representation motion --seeds 42
+```
+
+`motion` stores valid frame-to-frame coordinate differences after temporal
+resampling. `fft` stores `log(1 + magnitude)` of the real FFT along time; it
+keeps frequency strength but intentionally discards phase. Alternative runs
+must pass the matching `--representation`; checkpoints record this choice and
+evaluation rejects a mismatch.
+
 Each run has separate checkpoint/report directories under its name.
 Existing directories are rejected. Provenance records config, code commit,
 input hashes, arguments and PyTorch version. History is saved after every epoch.

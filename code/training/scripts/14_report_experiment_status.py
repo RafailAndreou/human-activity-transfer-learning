@@ -106,6 +106,7 @@ def build_status(report_root: Path) -> dict:
             "interrupted_seed_runs": sum(run["status"] == "interrupted" for run in counted),
             "not_started_seed_runs": sum(run["status"] == "not_started" for run in counted),
             "representation_groups_not_started": ["E5–E6", "E7–E8"],
+            "representation_implementation": "available; images and training not run",
             "final_test_evaluation": "not_run",
         },
     }
@@ -141,7 +142,8 @@ def markdown_report(status: dict) -> str:
         f"{summary['completed_seed_runs']}/{summary['planned_seed_runs']}.",
         f"- Διακομμένες: {summary['interrupted_seed_runs']}. "
         f"Δεν έχουν ξεκινήσει: {summary['not_started_seed_runs']}.",
-        "- Οι αναπαραστάσεις κίνησης και FFT δεν έχουν ακόμη υλοποιηθεί ή εκπαιδευτεί.",
+        "- Οι αναπαραστάσεις κίνησης και FFT έχουν υλοποιηθεί και ελεγχθεί, αλλά "
+        "δεν έχουν ακόμη παραχθεί για το πλήρες dataset ή εκπαιδευτεί.",
         "- Η τελική αξιολόγηση στο test set δεν έχει εκτελεστεί. Το test παραμένει "
         "κλειστό μέχρι να παγώσει η επιλογή μοντέλου.",
         "- Η συνέχεια του E3/seed 43 έγινε σε όριο εποχής και καταγράφεται ως "

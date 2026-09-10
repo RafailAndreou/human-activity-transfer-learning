@@ -26,6 +26,8 @@ def main() -> None:
     checkpoint_path = args.checkpoint or resolve_path(config, "checkpoint_dir") / "best.pt"
     model = create_model(pretrained=False)
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    representation = checkpoint.get("provenance", {}).get("arguments", {}).get(
+        "representation", "xyz")
     model.load_state_dict(checkpoint["model"]); model.eval()
     size = int(config["image"]["output_size"])
     example = torch.zeros(1, 3, size, size)
@@ -43,6 +45,7 @@ def main() -> None:
                           opset_version=18)
     metadata = {"classes": 51, "input_size": [3, size, size],
                 "imagenet_mean": IMAGENET_MEAN, "imagenet_std": IMAGENET_STD,
+                "representation": representation,
                 "checkpoint": str(checkpoint_path.resolve())}
     (export_dir / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     print(f"Exported {torchscript_path}")

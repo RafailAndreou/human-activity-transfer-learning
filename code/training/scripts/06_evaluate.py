@@ -21,6 +21,7 @@ from src.dataset import SkeletonImageDataset
 from src.metrics import classification_summary, topk_correct
 from src.model import create_model
 from src.reproducibility import set_seed
+from src.transforms import REPRESENTATIONS, representation_directory
 
 
 def main() -> None:
@@ -28,6 +29,8 @@ def main() -> None:
     parser.add_argument("--config", type=Path)
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    parser.add_argument("--representation", choices=REPRESENTATIONS,
+                        help="Defaults to the representation recorded in the checkpoint")
     args = parser.parse_args()
     config = load_config(args.config)
     ensure_output_dirs(config)
@@ -36,13 +39,21 @@ def main() -> None:
     manifest_dir = resolve_path(config, "manifest_dir")
     report_dir = resolve_path(config, "report_dir")
     checkpoint_path = args.checkpoint or resolve_path(config, "checkpoint_dir") / "best.pt"
+    checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
+    recorded = checkpoint.get("provenance", {}).get("arguments", {}).get(
+        "representation", "xyz")
+    representation = args.representation or recorded
+    if representation != recorded:
+        raise ValueError(
+            f"Checkpoint uses {recorded!r}, not requested {representation!r}")
     dataset = SkeletonImageDataset(manifest_dir / "test.csv",
-                                   resolve_path(config, "generated_dir"), "test",
+                                   representation_directory(
+                                       resolve_path(config, "generated_dir"), representation),
+                                   "test",
                                    int(config["image"]["output_size"]))
     loader = DataLoader(dataset, batch_size=int(config["training"]["batch_size"]),
                         shuffle=False, num_workers=int(config["training"]["workers"]))
     model = create_model(pretrained=False).to(device)
-    checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
     model.load_state_dict(checkpoint["model"]); model.eval()
     truth, predictions, logits_all, identifiers, cameras = [], [], [], [], []
     with torch.no_grad():
@@ -54,6 +65,7 @@ def main() -> None:
     metrics = classification_summary(truth, predictions)
     metrics["top5_accuracy"] = topk_correct(logits_array, truth, 5) / len(truth)
     metrics["checkpoint"] = str(checkpoint_path.resolve())
+    metrics["representation"] = representation
     metrics["per_camera"] = {}
     for camera in "LMR":
         indexes = [i for i, value in enumerate(cameras) if value == camera]

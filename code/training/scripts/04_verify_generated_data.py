@@ -14,17 +14,20 @@ sys.path.insert(0, str(ROOT))
 
 from src.config import ensure_output_dirs, load_config, resolve_path
 from src.manifest import read_manifest
+from src.transforms import REPRESENTATIONS, representation_directory
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Verify generated skeleton images")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--contact-sheet-per-class", type=int, default=2)
+    parser.add_argument("--representation", choices=REPRESENTATIONS, default="xyz")
     args = parser.parse_args()
     config = load_config(args.config)
     ensure_output_dirs(config)
     manifest_dir = resolve_path(config, "manifest_dir")
-    generated_dir = resolve_path(config, "generated_dir")
+    generated_dir = representation_directory(
+        resolve_path(config, "generated_dir"), args.representation)
     report_dir = resolve_path(config, "report_dir")
     expected_size = (int(config["image"]["output_size"]),) * 2
     problems, stats, examples = [], Counter(), {}
@@ -59,11 +62,13 @@ def main() -> None:
             x, y = index % columns * thumb, index // columns * (thumb + 20)
             sheet.paste(image.resize((thumb, thumb)), (x, y))
             draw.text((x + 2, y + thumb + 2), f"A{int(class_id):02d}", fill="black")
-        sheet.save(report_dir / "figures" / "skeleton_image_contact_sheet.jpg")
+        sheet.save(report_dir / "figures" /
+                   f"skeleton_image_contact_sheet_{args.representation}.jpg")
 
     result = {"verified": dict(stats), "problem_count": len(problems),
               "problems": problems}
-    (report_dir / "generated_verification.json").write_text(
+    result["representation"] = args.representation
+    (report_dir / f"generated_verification_{args.representation}.json").write_text(
         json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps({"verified": dict(stats), "problem_count": len(problems)}, indent=2))
     if problems:

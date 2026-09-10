@@ -29,6 +29,7 @@ def main():
         "--strategy", settings["strategy"], "--epochs", str(settings["epochs"]),
         "--device", "cuda", "--batch-delay", "0.15", "--temperature-limit", "75",
         "--workers", "0", "--cpu-threads", "1",
+        "--representation", settings.get("representation", "xyz"),
     ]
     if settings["config"]:
         command += ["--config", settings["config"]]
