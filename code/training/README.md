@@ -86,6 +86,12 @@ This monitors GPU temperature only, not CPU or chassis temperature. Cooling
 pauses and pacing make its elapsed times unsuitable for direct speed comparisons
 with unpaced runs. It continues one experiment, not the whole queue.
 
+The three strategy runs that were still missing on 2026-09-10 have a dedicated
+visible queue in `15_run_remaining_xyz.py`. It uses zero loader subprocesses,
+one CPU compute thread, a 0.15-second batch delay and the 75 C GPU pause. It
+runs head/seed 44 followed by partial/seeds 43 and 44, stops on the first
+failure, and never evaluates the test set.
+
 To evaluate a selected new run, pass its checkpoint explicitly to script 06.
 The historical root-level best.pt is preserved. Freeze model selection before
 evaluating test data.
