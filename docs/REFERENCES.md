@@ -9,7 +9,8 @@
 - **Deep Residual Learning for Image Recognition** (He et al., 2015).
   https://arxiv.org/abs/1512.03385
   Πηγή για residual learning. Δεν αποδεικνύει από μόνη της όφελος σε σκελετούς.
-- **Skeleton based action recognition using translation-scale invariant image mapping and multi-scale deep cnn** (2017).
+- **Skeleton based action recognition using translation-scale invariant image mapping and multi-scale deep cnn**
+  (Li, He, Cheng, Chen and Dai, 2017).
   https://arxiv.org/abs/1704.05645
   Σχετική εργασία για αντιστοίχιση σκελετών σε εικόνες. Η δική μας υλοποίηση
   δεν πρέπει να περιγραφεί ως ακριβής αναπαραγωγή χωρίς έλεγχο.
@@ -17,3 +18,23 @@
   https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker
   Επίσημη τεκμηρίωση εντοπισμού στάσης. Ο εντοπισμός αρθρώσεων και η
   ταξινόμηση ενεργειών είναι διαφορετικά στάδια.
+- **A Survey on Transfer Learning** (Pan and Yang, 2010).
+  https://doi.org/10.1109/TKDE.2009.191
+  Ορισμοί source/target domain και task, κατηγοριοποίηση μεταφοράς και
+  επισήμανση της συνήθους υπόθεσης κοινής κατανομής. Ελέγχθηκε το πλήρες
+  κείμενο στις 2026-09-10.
+- **ImageNet: A Large-Scale Hierarchical Image Database** (Deng et al., 2009).
+  https://doi.org/10.1109/CVPR.2009.5206848
+  Πρωτογενής πηγή για το σύνολο εικόνων που αποτελεί το πεδίο πηγής της
+  προεκπαίδευσης. Δεν χρησιμοποιείται ως απόδειξη επιτυχίας στους σκελετούς.
+- **Spatial Temporal Graph Convolutional Networks for Skeleton-Based Action
+  Recognition** (Yan, Xiong and Lin, 2018).
+  https://doi.org/10.1609/aaai.v32i1.12328
+  Εναλλακτική αναπαράσταση που συνδέει αρθρώσεις χωρικά και χρονικά σε
+  γράφο. Αναφέρεται για τοποθέτηση της μεθόδου, όχι ως άμεσα συγκρίσιμο
+  baseline χωρίς κοινό πρωτόκολλο.
+- **Domain-Adversarial Training of Neural Networks** (Ganin et al., 2016).
+  https://www.jmlr.org/papers/v17/15-239.html
+  Πρωτογενής πηγή για προσαρμογή όταν source και target ακολουθούν
+  διαφορετικές αλλά σχετικές κατανομές. Η παρούσα υλοποίηση δεν εφαρμόζει
+  DANN· χρησιμοποιεί επιβλεπόμενο fine-tuning αν συλλεχθούν webcam δείγματα.
