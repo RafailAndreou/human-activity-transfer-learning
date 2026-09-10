@@ -134,6 +134,12 @@ Repeat with the appropriate class ID for each action, then fine-tune from the PK
 checkpoint. By default, 1,000 PKU images are mixed into training to reduce
 catastrophic forgetting:
 
+Clip duration is measured from frame-read timestamps instead of the camera's
+advertised FPS. Each accepted recording contains at least 15 frames and pose
+detections in at least half of its captured frames. Saved landmarks are
+resampled uniformly across the final requested duration; the raw NPZ also stores
+the elapsed timestamps used for that representation.
+
 ```powershell
 python .\code\video_action_recognition\06_finetune_webcam.py
 ```

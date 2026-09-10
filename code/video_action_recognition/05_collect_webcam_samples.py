@@ -13,19 +13,15 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from src.constants import ACTION_NAMES
-from src.extraction import PoseSequence, _interpolate_missing, _landmark_array
+from src.extraction import _landmark_array
 from src.mapping import mediapipe_to_pku
 from src.paths import DEFAULT_MODEL_ASSET, mediapipe_safe_model_path
 from src.representation import create_training_image
+from src.timed_recording import build_timed_pose_sequence
 from src.webcam_dataset import append_webcam_row
 
 
 DEFAULT_ROOT = Path(__file__).resolve().parent / "webcam_dataset"
-
-
-def _camera_fps(capture: cv2.VideoCapture) -> float:
-    value = float(capture.get(cv2.CAP_PROP_FPS))
-    return value if np.isfinite(value) and value > 1 else 30.0
 
 
 def _overlay(frame: np.ndarray, lines: list[str], color=(80, 230, 255)) -> None:
@@ -42,25 +38,20 @@ def _save_sample(
     participant: str,
     session: str,
     class_id: int,
-    fps: float,
+    duration: float,
     width: int,
     height: int,
     world_frames: list[np.ndarray],
     image_frames: list[np.ndarray],
     visibility_frames: list[np.ndarray],
     detected_frames: list[bool],
+    timestamps: list[float],
 ) -> str:
     detected = np.asarray(detected_frames, dtype=bool)
     sample_id = f"{participant}_{session}_A{class_id:02d}_{uuid4().hex[:8]}"
-    sequence = PoseSequence(
-        world=_interpolate_missing(np.asarray(world_frames), detected),
-        image=_interpolate_missing(np.asarray(image_frames), detected),
-        visibility=np.asarray(visibility_frames),
-        detected=detected,
-        fps=fps,
-        frame_width=width,
-        frame_height=height,
-        source=sample_id,
+    sequence, elapsed = build_timed_pose_sequence(
+        timestamps, world_frames, image_frames, visibility_frames,
+        detected_frames, duration, width, height, sample_id,
     )
     raw_rel = Path("raw") / split / f"{sample_id}.npz"
     image_rel = Path("images") / split / f"A{class_id:02d}" / f"{sample_id}.png"
@@ -73,7 +64,9 @@ def _save_sample(
         image=sequence.image,
         visibility=sequence.visibility,
         detected=sequence.detected,
-        fps=np.float32(fps),
+        fps=np.float32(sequence.fps),
+        timestamps_seconds=elapsed,
+        requested_duration_seconds=np.float32(duration),
         frame_width=np.int32(width),
         frame_height=np.int32(height),
     )
@@ -120,8 +113,6 @@ def main() -> None:
     if not capture.isOpened():
         raise RuntimeError(f"Cannot open camera {args.camera}")
 
-    fps = _camera_fps(capture)
-    target_frames = max(15, round(fps * args.duration))
     action = ACTION_NAMES[args.class_id - 1]
     options = mp.tasks.vision.PoseLandmarkerOptions(
         base_options=mp.tasks.BaseOptions(model_asset_path=str(model_path)),
@@ -134,6 +125,8 @@ def main() -> None:
     image_frames: list[np.ndarray] = []
     visibility_frames: list[np.ndarray] = []
     detected_frames: list[bool] = []
+    timestamps: list[float] = []
+    recording_started_at: float | None = None
     started_at = time.perf_counter()
     previous_timestamp = -1
     try:
@@ -142,6 +135,7 @@ def main() -> None:
                 ok, frame = capture.read()
                 if not ok:
                     raise RuntimeError("Camera stopped returning frames")
+                captured_at = time.perf_counter()
                 height, width = frame.shape[:2]
                 rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                 timestamp = max(previous_timestamp + 1,
@@ -152,6 +146,9 @@ def main() -> None:
                 )
                 found = bool(result.pose_world_landmarks and result.pose_landmarks)
                 if recording:
+                    if recording_started_at is None:
+                        recording_started_at = captured_at
+                    timestamps.append(captured_at)
                     detected_frames.append(found)
                     if found:
                         world, visibility = _landmark_array(result.pose_world_landmarks[0])
@@ -163,16 +160,18 @@ def main() -> None:
                     world_frames.append(world)
                     image_frames.append(image)
                     visibility_frames.append(visibility)
-                    _overlay(frame, [f"RECORDING {len(world_frames)}/{target_frames}", action],
+                    recorded_seconds = captured_at - recording_started_at
+                    progress = min(recorded_seconds, args.duration)
+                    _overlay(frame, [f"RECORDING {progress:.1f}/{args.duration:.1f}s", action],
                              (80, 100, 255))
-                    if len(world_frames) >= target_frames:
+                    if recorded_seconds >= args.duration:
                         detected_count = sum(detected_frames)
-                        if detected_count >= target_frames // 2:
+                        if len(world_frames) >= 15 and detected_count * 2 >= len(world_frames):
                             sample_id = _save_sample(
                                 args.output.resolve(), args.split, args.participant,
-                                args.session, args.class_id, fps, width, height,
+                                args.session, args.class_id, args.duration, width, height,
                                 world_frames, image_frames, visibility_frames,
-                                detected_frames,
+                                detected_frames, timestamps,
                             )
                             saved += 1
                             print(f"Saved {saved}/{args.samples}: {sample_id}")
@@ -181,6 +180,8 @@ def main() -> None:
                         recording = False
                         world_frames, image_frames = [], []
                         visibility_frames, detected_frames = [], []
+                        timestamps = []
+                        recording_started_at = None
                 else:
                     _overlay(frame, [
                         f"A{args.class_id:02d}: {action}",
@@ -193,6 +194,7 @@ def main() -> None:
                     break
                 if key == 32 and not recording:
                     recording = True
+                    recording_started_at = None
     finally:
         capture.release()
         cv2.destroyAllWindows()
@@ -201,4 +203,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
