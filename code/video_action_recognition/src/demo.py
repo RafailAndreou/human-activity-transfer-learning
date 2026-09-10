@@ -93,15 +93,18 @@ def _draw_live_pose(frame: np.ndarray, landmarks, visibility_threshold: float = 
 def _smooth_prediction(
     history: deque[list[ActionPrediction]],
 ) -> ActionPrediction | None:
-    if not history:
+    if len(history) < 3:
         return None
     winners = [predictions[0] for predictions in history]
-    class_id, _ = Counter(item.class_id for item in winners).most_common(1)[0]
+    class_id, votes = Counter(item.class_id for item in winners).most_common(1)[0]
+    if votes / len(winners) < 0.6:
+        return None
     matches = [item for item in winners if item.class_id == class_id]
     return ActionPrediction(
         class_id=class_id,
         name=matches[0].name,
-        confidence=sum(item.confidence for item in matches) / len(matches),
+        # Include disagreement rather than averaging only the winning frames.
+        confidence=sum(item.confidence for item in matches) / len(winners),
     )
 
 
@@ -134,7 +137,11 @@ def run_live_demo(
     visibility_frames: deque[np.ndarray] = deque(maxlen=max_frames)
     detected_frames: deque[bool] = deque(maxlen=max_frames)
     prediction_history: deque[list[ActionPrediction]] = deque(maxlen=5)
-    predictor = ActionPredictor(checkpoint, device)
+    try:
+        predictor = ActionPredictor(checkpoint, device)
+    except Exception:
+        capture.release()
+        raise
     prediction: ActionPrediction | None = None
     last_prediction_at = 0.0
     started_at = time.perf_counter()
@@ -177,7 +184,15 @@ def run_live_demo(
                 visibility_frames.append(visibility)
 
                 now = time.perf_counter()
-                enough_pose = sum(detected_frames) >= min_frames // 2
+                # Never keep an old action visible after tracking is lost.
+                if not found:
+                    prediction = None
+                    prediction_history.clear()
+                    world_frames.clear()
+                    image_frames.clear()
+                    visibility_frames.clear()
+                    detected_frames.clear()
+                enough_pose = found and sum(detected_frames) >= min_frames
                 if (len(world_frames) >= min_frames and enough_pose
                         and now - last_prediction_at >= prediction_interval):
                     detected = np.asarray(detected_frames, dtype=bool)
@@ -197,7 +212,8 @@ def run_live_demo(
                     last_prediction_at = now
 
                 if prediction is None:
-                    status = "Collecting movement..." if found else "No pose detected"
+                    status = ("Uncertain / stabilizing..." if prediction_history
+                              else "Collecting movement...") if found else "No pose detected"
                     color = (80, 220, 255)
                 elif prediction.confidence < confidence_threshold:
                     status = f"Uncertain: {prediction.name} ({prediction.confidence:.1%})"
