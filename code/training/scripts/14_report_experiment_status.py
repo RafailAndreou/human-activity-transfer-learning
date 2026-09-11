@@ -42,8 +42,10 @@ PLANNED_RUNS = [
                    (f"xyz_imagenet_partial_seed{seed}",))
         for seed in (42, 43, 44)
     ],
-    PlannedRun("E5–E6", "Κίνηση, τυχαία αρχικοποίηση και ImageNet", None),
-    PlannedRun("E7–E8", "FFT magnitude, τυχαία αρχικοποίηση και ImageNet", None),
+    PlannedRun("E5", "Κίνηση, τυχαία αρχικοποίηση", 42, ("motion_scratch_seed42",)),
+    PlannedRun("E6", "Κίνηση, ImageNet", 42, ("motion_imagenet_full_seed42",)),
+    PlannedRun("E7", "FFT magnitude, τυχαία αρχικοποίηση", 42, ("fft_scratch_seed42",)),
+    PlannedRun("E8", "FFT magnitude, ImageNet", 42, ("fft_imagenet_full_seed42",)),
 ]
 
 
@@ -97,6 +99,16 @@ def build_status(report_root: Path) -> dict:
     runs = [read_run(report_root, planned) for planned in PLANNED_RUNS]
     counted = [run for run in runs if run["seed"] is not None]
     completed = sum(run["status"] == "complete" for run in counted)
+    prepared = []
+    for representation in ("motion", "fft"):
+        verification = report_root / f"generated_verification_{representation}.json"
+        if verification.exists():
+            data = json.loads(verification.read_text(encoding="utf-8"))
+            if data.get("problem_count") == 0 and all(
+                data.get("verified", {}).get(split, 0) > 0
+                for split in ("train", "validation", "test")
+            ):
+                prepared.append(representation)
     return {
         "scope": "Validation experiments only; smoke tests and historical baselines excluded.",
         "runs": runs,
@@ -105,15 +117,20 @@ def build_status(report_root: Path) -> dict:
             "planned_seed_runs": len(counted),
             "interrupted_seed_runs": sum(run["status"] == "interrupted" for run in counted),
             "not_started_seed_runs": sum(run["status"] == "not_started" for run in counted),
-            "representation_groups_not_started": ["E5–E6", "E7–E8"],
-            "representation_implementation": "available; images and training not run",
+            "representation_groups_not_started": [
+                run["experiment"] for run in runs
+                if run["experiment"] in ("E5", "E6", "E7", "E8")
+                and run["status"] == "not_started"
+            ],
+            "prepared_representations": prepared,
+            "representation_implementation": "available; see preparation and run status",
             "final_test_evaluation": "not_run",
         },
     }
 
 
 def markdown_report(status: dict) -> str:
-    labels = {"complete": "ολοκληρώθηκε", "interrupted": "διακόπηκε",
+    labels = {"complete": "ολοκληρώθηκε", "interrupted": "μη ολοκληρωμένη",
               "not_started": "δεν ξεκίνησε"}
     lines = [
         "# Κατάσταση πειραμάτων",
@@ -140,10 +157,10 @@ def markdown_report(status: dict) -> str:
         "",
         f"- Ολοκληρωμένες προγραμματισμένες εκτελέσεις με seed: "
         f"{summary['completed_seed_runs']}/{summary['planned_seed_runs']}.",
-        f"- Διακομμένες: {summary['interrupted_seed_runs']}. "
+        f"- Μη ολοκληρωμένες (ενεργές ή διακομμένες): {summary['interrupted_seed_runs']}. "
         f"Δεν έχουν ξεκινήσει: {summary['not_started_seed_runs']}.",
-        "- Οι αναπαραστάσεις κίνησης και FFT έχουν υλοποιηθεί και ελεγχθεί, αλλά "
-        "δεν έχουν ακόμη παραχθεί για το πλήρες dataset ή εκπαιδευτεί.",
+        "- Αναπαραστάσεις με ολοκληρωμένη επαλήθευση εικόνων: "
+        + (", ".join(summary["prepared_representations"]) or "καμία") + ".",
         "- Η τελική αξιολόγηση στο test set δεν έχει εκτελεστεί. Το test παραμένει "
         "κλειστό μέχρι να παγώσει η επιλογή μοντέλου.",
         "- Η συνέχεια του E3/seed 43 έγινε σε όριο εποχής και καταγράφεται ως "

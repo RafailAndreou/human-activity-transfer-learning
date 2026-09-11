@@ -135,30 +135,50 @@
       "validation_macro_f1": 0.869002151022114
     },
     {
-      "experiment": "E5\u2013E6",
-      "description": "\u039a\u03af\u03bd\u03b7\u03c3\u03b7, \u03c4\u03c5\u03c7\u03b1\u03af\u03b1 \u03b1\u03c1\u03c7\u03b9\u03ba\u03bf\u03c0\u03bf\u03af\u03b7\u03c3\u03b7 \u03ba\u03b1\u03b9 ImageNet",
-      "seed": null,
+      "experiment": "E5",
+      "description": "\u039a\u03af\u03bd\u03b7\u03c3\u03b7, \u03c4\u03c5\u03c7\u03b1\u03af\u03b1 \u03b1\u03c1\u03c7\u03b9\u03ba\u03bf\u03c0\u03bf\u03af\u03b7\u03c3\u03b7",
+      "seed": 42,
       "status": "not_started",
       "run": null
     },
     {
-      "experiment": "E7\u2013E8",
-      "description": "FFT magnitude, \u03c4\u03c5\u03c7\u03b1\u03af\u03b1 \u03b1\u03c1\u03c7\u03b9\u03ba\u03bf\u03c0\u03bf\u03af\u03b7\u03c3\u03b7 \u03ba\u03b1\u03b9 ImageNet",
-      "seed": null,
+      "experiment": "E6",
+      "description": "\u039a\u03af\u03bd\u03b7\u03c3\u03b7, ImageNet",
+      "seed": 42,
+      "status": "not_started",
+      "run": null
+    },
+    {
+      "experiment": "E7",
+      "description": "FFT magnitude, \u03c4\u03c5\u03c7\u03b1\u03af\u03b1 \u03b1\u03c1\u03c7\u03b9\u03ba\u03bf\u03c0\u03bf\u03af\u03b7\u03c3\u03b7",
+      "seed": 42,
+      "status": "not_started",
+      "run": null
+    },
+    {
+      "experiment": "E8",
+      "description": "FFT magnitude, ImageNet",
+      "seed": 42,
       "status": "not_started",
       "run": null
     }
   ],
   "summary": {
     "completed_seed_runs": 12,
-    "planned_seed_runs": 12,
+    "planned_seed_runs": 16,
     "interrupted_seed_runs": 0,
-    "not_started_seed_runs": 0,
+    "not_started_seed_runs": 4,
     "representation_groups_not_started": [
-      "E5\u2013E6",
-      "E7\u2013E8"
+      "E5",
+      "E6",
+      "E7",
+      "E8"
     ],
-    "representation_implementation": "available; images and training not run",
+    "prepared_representations": [
+      "motion",
+      "fft"
+    ],
+    "representation_implementation": "available; see preparation and run status",
     "final_test_evaluation": "not_run"
   }
 }

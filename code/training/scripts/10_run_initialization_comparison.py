@@ -1,4 +1,4 @@
-"""Run predefined XYZ experiments sequentially, showing and saving progress."""
+"""Run predefined experiments sequentially, showing and saving progress."""
 
 import argparse
 import os
@@ -14,7 +14,13 @@ def main():
     parser.add_argument("--comparison", choices=("initialization", "strategy"),
                         default="initialization")
     parser.add_argument("--representation", choices=("xyz", "motion", "fft"), default="xyz")
+    parser.add_argument("--temperature-limit", type=int, default=75)
+    parser.add_argument("--batch-delay", type=float, default=0.15)
     args = parser.parse_args()
+    if not 50 <= args.temperature_limit <= 85:
+        parser.error("--temperature-limit must be between 50 and 85 C")
+    if args.batch_delay < 0:
+        parser.error("--batch-delay cannot be negative")
     if len(set(args.seeds)) != len(args.seeds) or any(seed < 0 for seed in args.seeds):
         parser.error("Seeds must be distinct non-negative integers")
     root = Path(__file__).resolve().parents[1]
@@ -39,6 +45,9 @@ def main():
             "--run-name", name, "--strategy", strategy, "--epochs", "25",
             "--seed", str(seed), "--device", "cuda", *extra,
             "--representation", args.representation,
+            "--temperature-limit", str(args.temperature_limit),
+            "--batch-delay", str(args.batch_delay),
+            "--workers", "0", "--cpu-threads", "1",
         ]
         if args.dry_run:
             print(subprocess.list2cmdline(command))
