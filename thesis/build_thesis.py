@@ -99,6 +99,8 @@ def add_table(document: Document, rows: list[list[str]]) -> None:
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = True
     for row_index, values in enumerate(rows):
+        row_properties = table.rows[row_index]._tr.get_or_add_trPr()
+        row_properties.append(OxmlElement("w:cantSplit"))
         for column_index, value in enumerate(values):
             cell = table.cell(row_index, column_index)
             cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
@@ -108,6 +110,9 @@ def add_table(document: Document, rows: list[list[str]]) -> None:
             elif row_index % 2 == 0:
                 set_cell_shading(cell, "EAF2F8")
             paragraph = cell.paragraphs[0]
+            # Keep compact result tables together. This prevents Word from
+            # leaving half of a row or a detached row label on the next page.
+            paragraph.paragraph_format.keep_with_next = row_index < len(rows) - 1
             paragraph.alignment = (WD_ALIGN_PARAGRAPH.LEFT if column_index == 0
                                    else WD_ALIGN_PARAGRAPH.CENTER)
             run = paragraph.add_run(value)
@@ -120,9 +125,13 @@ def add_table(document: Document, rows: list[list[str]]) -> None:
 def configure_document(document: Document) -> None:
     section = document.sections[0]
     section.top_margin = Inches(0.9)
-    section.bottom_margin = Inches(0.8)
+    # Keep a clear print-safe band between body text and the page number.
+    # The smaller margin let a final body line and a heading enter the footer
+    # area on text-heavy pages when Word paginated the document.
+    section.bottom_margin = Inches(1.0)
     section.left_margin = Inches(1.0)
     section.right_margin = Inches(1.0)
+    section.footer_distance = Inches(0.4)
 
     normal = document.styles["Normal"]
     normal.font.name = "Aptos"
@@ -141,9 +150,9 @@ def configure_document(document: Document) -> None:
     if borders is not None:
         title_properties.remove(borders)
 
-    for name, size, before, after in (
-        ("Heading 1", 16, 18, 8),
-        ("Heading 2", 13, 14, 6),
+    for name, size, before, after, keep_with_next in (
+        ("Heading 1", 16, 18, 8, True),
+        ("Heading 2", 13, 14, 6, True),
     ):
         style = document.styles[name]
         style.font.name = "Aptos Display"
@@ -152,7 +161,7 @@ def configure_document(document: Document) -> None:
         style.font.color.rgb = RGBColor(0, 0, 0)
         style.paragraph_format.space_before = Pt(before)
         style.paragraph_format.space_after = Pt(after)
-        style.paragraph_format.keep_with_next = True
+        style.paragraph_format.keep_with_next = keep_with_next
 
     if "Caption" not in [style.name for style in document.styles]:
         document.styles.add_style("Caption", WD_STYLE_TYPE.PARAGRAPH)
@@ -171,9 +180,9 @@ def build(source: Path, output: Path) -> None:
     title_text = lines[0].removeprefix("# ").strip()
     try:
         body_start = next(index for index, line in enumerate(lines)
-                          if line.startswith("# 1. "))
+                          if line.strip() == "# Περίληψη")
     except StopIteration as error:
-        raise ValueError("Manuscript has no first numbered chapter") from error
+        raise ValueError("Manuscript has no Greek abstract") from error
 
     document = Document()
     configure_document(document)
@@ -207,6 +216,14 @@ def build(source: Path, output: Path) -> None:
             continue
         if line.startswith("## "):
             document.add_heading(line[3:].strip(), level=2)
+            # A small explicit spacer prevents Word's PDF layout engine from
+            # placing the first body line on the heading baseline in a few
+            # dense pages. Style spacing alone was not reliable there.
+            spacer = document.add_paragraph()
+            spacer.paragraph_format.line_spacing = Pt(6)
+            spacer.paragraph_format.space_before = Pt(0)
+            spacer.paragraph_format.space_after = Pt(0)
+            spacer.paragraph_format.keep_with_next = True
             index += 1
             continue
         image_match = IMAGE_PATTERN.match(line)
@@ -250,6 +267,22 @@ def build(source: Path, output: Path) -> None:
             paragraph.paragraph_format.first_line_indent = Inches(-0.25)
             paragraph.paragraph_format.space_after = Pt(9)
         add_inline(paragraph, " ".join(paragraph_lines))
+        if in_bibliography:
+            # References are secondary material and include long URLs. A
+            # modestly smaller size keeps individual entries readable while
+            # avoiding a nearly empty spillover page.
+            for run in paragraph.runs:
+                set_font(run, "Aptos", 10)
+        if not in_bibliography:
+            # A real low-height paragraph is more reliable than style spacing
+            # in Word's PDF exporter and prevents adjacent dense paragraphs
+            # from sharing a baseline.
+            spacer = document.add_paragraph()
+            spacer_run = spacer.add_run("\u00a0")
+            set_font(spacer_run, "Aptos", 1)
+            spacer.paragraph_format.line_spacing = Pt(8)
+            spacer.paragraph_format.space_before = Pt(0)
+            spacer.paragraph_format.space_after = Pt(0)
 
     output.parent.mkdir(parents=True, exist_ok=True)
     document.core_properties.title = title_text

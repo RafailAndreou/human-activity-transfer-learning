@@ -1,0 +1,105 @@
+{
+  "split": "validation",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "standard_deviation": "sample standard deviation (n-1)",
+  "strategies": {
+    "full": {
+      "runs": [
+        {
+          "run": "xyz_imagenet_full_seed42",
+          "epoch": 18,
+          "validation_macro_f1": 0.9074053244216492,
+          "validation_accuracy": 0.9044048734770385,
+          "seed": 42
+        },
+        {
+          "run": "xyz_imagenet_full_seed43",
+          "epoch": 23,
+          "validation_macro_f1": 0.9125635084843817,
+          "validation_accuracy": 0.9106529209621993,
+          "seed": 43
+        },
+        {
+          "run": "xyz_imagenet_full_seed44",
+          "epoch": 15,
+          "validation_macro_f1": 0.9097609886838863,
+          "validation_accuracy": 0.908466104342393,
+          "seed": 44
+        }
+      ],
+      "validation_macro_f1": {
+        "mean": 0.9099099405299724,
+        "sd": 0.002582315955803283
+      }
+    },
+    "partial": {
+      "runs": [
+        {
+          "run": "xyz_imagenet_partial_seed42",
+          "epoch": 18,
+          "validation_macro_f1": 0.8738000532700902,
+          "validation_accuracy": 0.8734770384254921,
+          "seed": 42
+        },
+        {
+          "run": "xyz_imagenet_partial_seed43",
+          "epoch": 10,
+          "validation_macro_f1": 0.8775895478959352,
+          "validation_accuracy": 0.8759762574195564,
+          "seed": 43
+        },
+        {
+          "run": "xyz_imagenet_partial_seed44",
+          "epoch": 7,
+          "validation_macro_f1": 0.869002151022114,
+          "validation_accuracy": 0.8628553577007185,
+          "seed": 44
+        }
+      ],
+      "validation_macro_f1": {
+        "mean": 0.8734639173960465,
+        "sd": 0.004303555130527919
+      }
+    },
+    "head": {
+      "runs": [
+        {
+          "run": "xyz_imagenet_head_seed42",
+          "epoch": 24,
+          "validation_macro_f1": 0.7382232872421862,
+          "validation_accuracy": 0.7428928459856294,
+          "seed": 42
+        },
+        {
+          "run": "xyz_imagenet_head_seed43_continued",
+          "epoch": 23,
+          "validation_macro_f1": 0.7392065669842733,
+          "validation_accuracy": 0.7438300531084037,
+          "seed": 43
+        },
+        {
+          "run": "xyz_imagenet_head_seed44",
+          "epoch": 22,
+          "validation_macro_f1": 0.7389145993295526,
+          "validation_accuracy": 0.7400812246173071,
+          "seed": 44
+        }
+      ],
+      "validation_macro_f1": {
+        "mean": 0.7387814845186708,
+        "sd": 0.0005049746800155606
+      }
+    }
+  },
+  "full_gain_over_partial_pp": 3.6446023133925975,
+  "full_gain_over_head_pp": 17.112845601130168,
+  "limitations": [
+    "Three optimization seeds on one fixed validation split.",
+    "Head-only uses a different learning rate from partial and full fine-tuning.",
+    "No test-set results are included."
+  ]
+}
