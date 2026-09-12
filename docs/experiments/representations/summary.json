@@ -1,0 +1,534 @@
+{
+  "split": "validation",
+  "seed": 42,
+  "selection": "maximum validation macro-F1",
+  "audit": "Logs, contiguous finite histories, current input hashes, best/last checkpoint histories, provenance and finite model tensors verified.",
+  "runs": [
+    {
+      "run": "xyz_scratch_seed42",
+      "representation": "xyz",
+      "initialization": "scratch",
+      "epochs_completed": 25,
+      "stop_reason": "budget_completed",
+      "best_epoch": 21,
+      "best": {
+        "epoch": 20.0,
+        "stage": "all",
+        "seconds": 152.71744380000746,
+        "train_accuracy": 0.9714000665114733,
+        "train_macro_f1": 0.9729411821211313,
+        "train_weighted_f1": 0.9714196044692865,
+        "train_balanced_accuracy": 0.97285171136858,
+        "train_loss": 0.09168616901857993,
+        "validation_accuracy": 0.8962824117463293,
+        "validation_macro_f1": 0.8964886393592145,
+        "validation_weighted_f1": 0.8950801296181249,
+        "validation_balanced_accuracy": 0.8986257411367058,
+        "validation_loss": 0.43258705582600154
+      },
+      "last": {
+        "epoch": 24.0,
+        "stage": "all",
+        "seconds": 151.98674560000654,
+        "train_accuracy": 0.9760558696375125,
+        "train_macro_f1": 0.9764725810367786,
+        "train_weighted_f1": 0.9760618173486508,
+        "train_balanced_accuracy": 0.9763867516718063,
+        "train_loss": 0.07539432939452637,
+        "validation_accuracy": 0.8834739144017495,
+        "validation_macro_f1": 0.8784552783382387,
+        "validation_weighted_f1": 0.882455240004186,
+        "validation_balanced_accuracy": 0.8770227148279397,
+        "validation_loss": 0.5056927055791284
+      },
+      "minimum_validation_loss": 0.41511967017851364,
+      "minimum_validation_loss_epoch": 18,
+      "recorded_epoch_minutes": 65.68995698499882,
+      "cooling_pauses": 0,
+      "checkpoints": {
+        "best": {
+          "sha256": "5b4fe6b028721d19dcf8e909f9aaf3fe1b74a3b82ce4a0ed81948b692811b6c8",
+          "epoch": 21
+        },
+        "last": {
+          "sha256": "414b37f198a6c9d6b92a8858c00514339bfcc37e7ee2f00e7027e6f0cceeee16",
+          "epoch": 25
+        }
+      },
+      "history_sha256": "2344759f1e7615912e96bce8193287cd70b150330ad36d3303b895746c33ac84",
+      "log_sha256": "2af08cdde0c8c2cf6e92c595e14858c420065a109ba9bb7e0983aa50fed8367e",
+      "input_sha256": {
+        "train.csv": "4d35bee49a67ffeb82dceb5a04d678c9582949bfb36d7eb34124c6d0d913647a",
+        "validation.csv": "e07b6d95af86b19feea8a1346e2c32690f70ddabb50e2a405141d74cf9110dde",
+        "normalization.json": "05d7e154449cd30e886e6dcc4397fba2e2e26b3b3de6856cf2a16296392812a3"
+      },
+      "git_commit": "82e51f720878f614a5639413b689a67cee49fee1",
+      "arguments": {
+        "config": null,
+        "device": "cuda",
+        "smoke_test": false,
+        "resume": null,
+        "no_pretrained": true,
+        "strategy": "all",
+        "run_name": "xyz_scratch_seed42",
+        "epochs": 25,
+        "seed": 42
+      },
+      "training_config": {
+        "architecture": "resnet18",
+        "batch_size": 8,
+        "workers": 4,
+        "head_epochs": 5,
+        "finetune_epochs": 20,
+        "head_learning_rate": 0.001,
+        "backbone_learning_rate": 0.0001,
+        "weight_decay": 0.0001,
+        "patience": 7
+      },
+      "torch_version": "2.11.0+cu128"
+    },
+    {
+      "run": "xyz_imagenet_full_seed42",
+      "representation": "xyz",
+      "initialization": "ImageNet",
+      "epochs_completed": 25,
+      "stop_reason": "early_stopping",
+      "best_epoch": 18,
+      "best": {
+        "epoch": 17.0,
+        "stage": "all",
+        "seconds": 172.36911430000328,
+        "train_accuracy": 0.9857665447289657,
+        "train_macro_f1": 0.9866826919344297,
+        "train_weighted_f1": 0.9857751051615429,
+        "train_balanced_accuracy": 0.9866652962586816,
+        "train_loss": 0.049990976454610654,
+        "validation_accuracy": 0.9044048734770385,
+        "validation_macro_f1": 0.9074053244216492,
+        "validation_weighted_f1": 0.9038163542135719,
+        "validation_balanced_accuracy": 0.907366802098526,
+        "validation_loss": 0.43866628103411576
+      },
+      "last": {
+        "epoch": 24.0,
+        "stage": "all",
+        "seconds": 158.17701049998868,
+        "train_accuracy": 0.9904223478550049,
+        "train_macro_f1": 0.9908321834609879,
+        "train_weighted_f1": 0.9904249154568524,
+        "train_balanced_accuracy": 0.9908320188990171,
+        "train_loss": 0.03558323414377836,
+        "validation_accuracy": 0.8962824117463293,
+        "validation_macro_f1": 0.8947693221480355,
+        "validation_weighted_f1": 0.8954036974518214,
+        "validation_balanced_accuracy": 0.8965080503554045,
+        "validation_loss": 0.5383082447826123
+      },
+      "minimum_validation_loss": 0.3932900918596804,
+      "minimum_validation_loss_epoch": 8,
+      "recorded_epoch_minutes": 66.74751865666961,
+      "cooling_pauses": 0,
+      "checkpoints": {
+        "best": {
+          "sha256": "3edef98ef50e078527f0476fc26fcb4ab5ed94ed0f39868167332e61c8a129c2",
+          "epoch": 18
+        },
+        "last": {
+          "sha256": "51f8ee81d9e0b6ed9828cbd3e3d6d531ec43e2e2ee29bc29d395fee488d886e0",
+          "epoch": 25
+        }
+      },
+      "history_sha256": "bdde73a4628f7ba34d738cd471521caaa4029de50173e8ba2d3aede3e5df519d",
+      "log_sha256": "4513d912653022c9a91a95455b69404d07d74fcd00d11253a94eb32ba484d082",
+      "input_sha256": {
+        "train.csv": "4d35bee49a67ffeb82dceb5a04d678c9582949bfb36d7eb34124c6d0d913647a",
+        "validation.csv": "e07b6d95af86b19feea8a1346e2c32690f70ddabb50e2a405141d74cf9110dde",
+        "normalization.json": "05d7e154449cd30e886e6dcc4397fba2e2e26b3b3de6856cf2a16296392812a3"
+      },
+      "git_commit": "82e51f720878f614a5639413b689a67cee49fee1",
+      "arguments": {
+        "config": null,
+        "device": "cuda",
+        "smoke_test": false,
+        "resume": null,
+        "no_pretrained": false,
+        "strategy": "all",
+        "run_name": "xyz_imagenet_full_seed42",
+        "epochs": 25,
+        "seed": 42
+      },
+      "training_config": {
+        "architecture": "resnet18",
+        "batch_size": 8,
+        "workers": 4,
+        "head_epochs": 5,
+        "finetune_epochs": 20,
+        "head_learning_rate": 0.001,
+        "backbone_learning_rate": 0.0001,
+        "weight_decay": 0.0001,
+        "patience": 7
+      },
+      "torch_version": "2.11.0+cu128"
+    },
+    {
+      "run": "motion_scratch_seed42",
+      "representation": "motion",
+      "initialization": "scratch",
+      "epochs_completed": 19,
+      "stop_reason": "early_stopping",
+      "best_epoch": 12,
+      "best": {
+        "epoch": 11.0,
+        "stage": "all",
+        "seconds": 579.2012373000034,
+        "train_accuracy": 0.9746591286997007,
+        "train_macro_f1": 0.9756670320596245,
+        "train_weighted_f1": 0.9746694084421209,
+        "train_balanced_accuracy": 0.9755583102809235,
+        "train_loss": 0.08949186815544195,
+        "validation_accuracy": 0.8600437363323962,
+        "validation_macro_f1": 0.8594917685926529,
+        "validation_weighted_f1": 0.857635928870006,
+        "validation_balanced_accuracy": 0.8626380647309909,
+        "validation_loss": 0.5972480630934871
+      },
+      "last": {
+        "epoch": 18.0,
+        "stage": "all",
+        "seconds": 563.4048398000014,
+        "train_accuracy": 0.9872963086132358,
+        "train_macro_f1": 0.9880189402454166,
+        "train_weighted_f1": 0.9872942127478004,
+        "train_balanced_accuracy": 0.9881044546859358,
+        "train_loss": 0.04757958798368697,
+        "validation_accuracy": 0.8288034989065917,
+        "validation_macro_f1": 0.8159371781816256,
+        "validation_weighted_f1": 0.8269377920745107,
+        "validation_balanced_accuracy": 0.8208803278820309,
+        "validation_loss": 0.7284039138052928
+      },
+      "minimum_validation_loss": 0.5339055138386108,
+      "minimum_validation_loss_epoch": 4,
+      "recorded_epoch_minutes": 265.4023585750006,
+      "cooling_pauses": 0,
+      "checkpoints": {
+        "best": {
+          "sha256": "cc5b517afcb14151431d13c471e5faa00f4ccb905734ac558d78405157658ebd",
+          "epoch": 12
+        },
+        "last": {
+          "sha256": "ec8af85ed8a49682bca28a9f45ff71a89b7fdaa5ec768cc21149533ab41a6112",
+          "epoch": 19
+        }
+      },
+      "history_sha256": "3194f80e81b560e85130ae610882f8ad96dfed6a36e1f6d6d1cf4fd6c9dce459",
+      "log_sha256": "e6ac7e9401497046c016403737ed9b98e97e9e5960457b90b9d17a57b7ba4494",
+      "input_sha256": {
+        "train.csv": "4d35bee49a67ffeb82dceb5a04d678c9582949bfb36d7eb34124c6d0d913647a",
+        "validation.csv": "e07b6d95af86b19feea8a1346e2c32690f70ddabb50e2a405141d74cf9110dde",
+        "normalization_motion.json": "25ec6ea0cfa4c895e1863a3ebf29d94a195967fdd2929b03077993a5db41d212"
+      },
+      "git_commit": "c02959ca963bdc470b02330f346dd94e37cedc07",
+      "arguments": {
+        "config": null,
+        "device": "cuda",
+        "smoke_test": false,
+        "resume": null,
+        "no_pretrained": true,
+        "strategy": "all",
+        "run_name": "motion_scratch_seed42",
+        "epochs": 25,
+        "seed": 42,
+        "batch_delay": 0.15,
+        "temperature_limit": 75,
+        "workers": 0,
+        "cpu_threads": 1,
+        "representation": "motion"
+      },
+      "training_config": {
+        "architecture": "resnet18",
+        "batch_size": 8,
+        "workers": 4,
+        "head_epochs": 5,
+        "finetune_epochs": 20,
+        "head_learning_rate": 0.001,
+        "backbone_learning_rate": 0.0001,
+        "weight_decay": 0.0001,
+        "patience": 7
+      },
+      "torch_version": "2.11.0+cu128"
+    },
+    {
+      "run": "motion_imagenet_full_seed42",
+      "representation": "motion",
+      "initialization": "ImageNet",
+      "epochs_completed": 23,
+      "stop_reason": "early_stopping",
+      "best_epoch": 16,
+      "best": {
+        "epoch": 15.0,
+        "stage": "all",
+        "seconds": 566.6192223999969,
+        "train_accuracy": 0.9892251413368807,
+        "train_macro_f1": 0.9894178538790507,
+        "train_weighted_f1": 0.9892240726861744,
+        "train_balanced_accuracy": 0.9893880060916936,
+        "train_loss": 0.035674825849187,
+        "validation_accuracy": 0.8828491096532334,
+        "validation_macro_f1": 0.8822741005844225,
+        "validation_weighted_f1": 0.8826849600772662,
+        "validation_balanced_accuracy": 0.8797523185208866,
+        "validation_loss": 0.564937230623852
+      },
+      "last": {
+        "epoch": 22.0,
+        "stage": "all",
+        "seconds": 608.2021187000064,
+        "train_accuracy": 0.9894911872297971,
+        "train_macro_f1": 0.9900873556142509,
+        "train_weighted_f1": 0.9894908722970932,
+        "train_balanced_accuracy": 0.9901640493959476,
+        "train_loss": 0.03245743583134775,
+        "validation_accuracy": 0.8653545766947829,
+        "validation_macro_f1": 0.8622719528523892,
+        "validation_weighted_f1": 0.8651465274523321,
+        "validation_balanced_accuracy": 0.8634358570435562,
+        "validation_loss": 0.6445931471902903
+      },
+      "minimum_validation_loss": 0.5053940376471082,
+      "minimum_validation_loss_epoch": 4,
+      "recorded_epoch_minutes": 217.79614272500064,
+      "cooling_pauses": 0,
+      "checkpoints": {
+        "best": {
+          "sha256": "88675da70d1e40be2c42335efb11ec292e9b8b2f10c6a4b8cd1f2777506b3075",
+          "epoch": 16
+        },
+        "last": {
+          "sha256": "76e127273187b15505b3b42818cc67ffa2d573aeb730ac27151dbb6afca691d8",
+          "epoch": 23
+        }
+      },
+      "history_sha256": "62912dac85284e347ef806b95ed5088b75d008fc3b6691989f7f0d90f0464408",
+      "log_sha256": "07aa20248d4493d92117278ba23955f5b5111229d2cbed327342d89049ec578b",
+      "input_sha256": {
+        "train.csv": "4d35bee49a67ffeb82dceb5a04d678c9582949bfb36d7eb34124c6d0d913647a",
+        "validation.csv": "e07b6d95af86b19feea8a1346e2c32690f70ddabb50e2a405141d74cf9110dde",
+        "normalization_motion.json": "25ec6ea0cfa4c895e1863a3ebf29d94a195967fdd2929b03077993a5db41d212"
+      },
+      "git_commit": "c02959ca963bdc470b02330f346dd94e37cedc07",
+      "arguments": {
+        "config": null,
+        "device": "cuda",
+        "smoke_test": false,
+        "resume": null,
+        "no_pretrained": false,
+        "strategy": "all",
+        "run_name": "motion_imagenet_full_seed42",
+        "epochs": 25,
+        "seed": 42,
+        "batch_delay": 0.15,
+        "temperature_limit": 75,
+        "workers": 0,
+        "cpu_threads": 1,
+        "representation": "motion"
+      },
+      "training_config": {
+        "architecture": "resnet18",
+        "batch_size": 8,
+        "workers": 4,
+        "head_epochs": 5,
+        "finetune_epochs": 20,
+        "head_learning_rate": 0.001,
+        "backbone_learning_rate": 0.0001,
+        "weight_decay": 0.0001,
+        "patience": 7
+      },
+      "torch_version": "2.11.0+cu128"
+    },
+    {
+      "run": "fft_scratch_seed42",
+      "representation": "fft",
+      "initialization": "scratch",
+      "epochs_completed": 17,
+      "stop_reason": "early_stopping",
+      "best_epoch": 10,
+      "best": {
+        "epoch": 9.0,
+        "stage": "all",
+        "seconds": 563.3351834000059,
+        "train_accuracy": 0.910276022613901,
+        "train_macro_f1": 0.9138891035913845,
+        "train_weighted_f1": 0.9101768894800502,
+        "train_balanced_accuracy": 0.9137140979088713,
+        "train_loss": 0.25745191667012135,
+        "validation_accuracy": 0.7147766323024055,
+        "validation_macro_f1": 0.720923034851321,
+        "validation_weighted_f1": 0.7160313703439352,
+        "validation_balanced_accuracy": 0.7211824995606877,
+        "validation_loss": 1.1277520543151947
+      },
+      "last": {
+        "epoch": 16.0,
+        "stage": "all",
+        "seconds": 564.2190250999993,
+        "train_accuracy": 0.9658796142334553,
+        "train_macro_f1": 0.9662886981796034,
+        "train_weighted_f1": 0.9658750101541956,
+        "train_balanced_accuracy": 0.9660813043223015,
+        "train_loss": 0.10330320503985455,
+        "validation_accuracy": 0.6679162761636989,
+        "validation_macro_f1": 0.6759714343088024,
+        "validation_weighted_f1": 0.6701676247622453,
+        "validation_balanced_accuracy": 0.6786271060913969,
+        "validation_loss": 1.5277407208395544
+      },
+      "minimum_validation_loss": 1.1013934645099945,
+      "minimum_validation_loss_epoch": 9,
+      "recorded_epoch_minutes": 168.62022771333287,
+      "cooling_pauses": 0,
+      "checkpoints": {
+        "best": {
+          "sha256": "1b834666e05a7b0d7f9cd790f9a2a406bb3192c7a21e2550629d47bbfe1c0056",
+          "epoch": 10
+        },
+        "last": {
+          "sha256": "620654f47555e3f2506360a02378fc8e69660d64084d0b5d5168a2c429d0ae48",
+          "epoch": 17
+        }
+      },
+      "history_sha256": "384e4ee9e1e472cd6550d98f93220ea30892e435cd0b8ede1bf5afa9b495d6bb",
+      "log_sha256": "5ca8ec518f920104543a7e8cfacd5012c5402c80ab507ab4a4937e9cde219c64",
+      "input_sha256": {
+        "train.csv": "4d35bee49a67ffeb82dceb5a04d678c9582949bfb36d7eb34124c6d0d913647a",
+        "validation.csv": "e07b6d95af86b19feea8a1346e2c32690f70ddabb50e2a405141d74cf9110dde",
+        "normalization_fft.json": "993829e2275f59ea2e143d718f258fd97b7b774bac676a83daa3a0d7ae21112a"
+      },
+      "git_commit": "c02959ca963bdc470b02330f346dd94e37cedc07",
+      "arguments": {
+        "config": null,
+        "device": "cuda",
+        "smoke_test": false,
+        "resume": null,
+        "no_pretrained": true,
+        "strategy": "all",
+        "run_name": "fft_scratch_seed42",
+        "epochs": 25,
+        "seed": 42,
+        "batch_delay": 0.15,
+        "temperature_limit": 75,
+        "workers": 0,
+        "cpu_threads": 1,
+        "representation": "fft"
+      },
+      "training_config": {
+        "architecture": "resnet18",
+        "batch_size": 8,
+        "workers": 4,
+        "head_epochs": 5,
+        "finetune_epochs": 20,
+        "head_learning_rate": 0.001,
+        "backbone_learning_rate": 0.0001,
+        "weight_decay": 0.0001,
+        "patience": 7
+      },
+      "torch_version": "2.11.0+cu128"
+    },
+    {
+      "run": "fft_imagenet_full_seed42",
+      "representation": "fft",
+      "initialization": "ImageNet",
+      "epochs_completed": 15,
+      "stop_reason": "early_stopping",
+      "best_epoch": 8,
+      "best": {
+        "epoch": 7.0,
+        "stage": "all",
+        "seconds": 563.552124400012,
+        "train_accuracy": 0.9392750249418025,
+        "train_macro_f1": 0.9420553029387604,
+        "train_weighted_f1": 0.939270701317565,
+        "train_balanced_accuracy": 0.9419821450382218,
+        "train_loss": 0.18556395336052717,
+        "validation_accuracy": 0.7569509528272415,
+        "validation_macro_f1": 0.7632598263972974,
+        "validation_weighted_f1": 0.7569456295021922,
+        "validation_balanced_accuracy": 0.7650475408307467,
+        "validation_loss": 0.9494452218322132
+      },
+      "last": {
+        "epoch": 14.0,
+        "stage": "all",
+        "seconds": 564.0227426000056,
+        "train_accuracy": 0.976321915530429,
+        "train_macro_f1": 0.9773790498404771,
+        "train_weighted_f1": 0.9763253338647492,
+        "train_balanced_accuracy": 0.9773752931810966,
+        "train_loss": 0.077146149449432,
+        "validation_accuracy": 0.7328959700093721,
+        "validation_macro_f1": 0.7272374772225104,
+        "validation_weighted_f1": 0.7272553450886021,
+        "validation_balanced_accuracy": 0.7326411335481106,
+        "validation_loss": 1.2454738631952966
+      },
+      "minimum_validation_loss": 0.8881412435292487,
+      "minimum_validation_loss_epoch": 4,
+      "recorded_epoch_minutes": 140.99982774999953,
+      "cooling_pauses": 0,
+      "checkpoints": {
+        "best": {
+          "sha256": "5190ae3d30055514c4fbbcf50a85163b29f99a8c99219c1167761c63abf89e7f",
+          "epoch": 8
+        },
+        "last": {
+          "sha256": "9aad028d142d7380bf90a67aa0945f226a94b0490d08586b652f7a334c47227d",
+          "epoch": 15
+        }
+      },
+      "history_sha256": "371841f0055cb1d381d5a6efe064c3683ff09a50f4ff9a3b2afceec7dfb97e3d",
+      "log_sha256": "36e280acf370fb57d3cd7735285b896865dc121456ad6e52e8139d6ef68ee324",
+      "input_sha256": {
+        "train.csv": "4d35bee49a67ffeb82dceb5a04d678c9582949bfb36d7eb34124c6d0d913647a",
+        "validation.csv": "e07b6d95af86b19feea8a1346e2c32690f70ddabb50e2a405141d74cf9110dde",
+        "normalization_fft.json": "993829e2275f59ea2e143d718f258fd97b7b774bac676a83daa3a0d7ae21112a"
+      },
+      "git_commit": "c02959ca963bdc470b02330f346dd94e37cedc07",
+      "arguments": {
+        "config": null,
+        "device": "cuda",
+        "smoke_test": false,
+        "resume": null,
+        "no_pretrained": false,
+        "strategy": "all",
+        "run_name": "fft_imagenet_full_seed42",
+        "epochs": 25,
+        "seed": 42,
+        "batch_delay": 0.15,
+        "temperature_limit": 75,
+        "workers": 0,
+        "cpu_threads": 1,
+        "representation": "fft"
+      },
+      "training_config": {
+        "architecture": "resnet18",
+        "batch_size": 8,
+        "workers": 4,
+        "head_epochs": 5,
+        "finetune_epochs": 20,
+        "head_learning_rate": 0.001,
+        "backbone_learning_rate": 0.0001,
+        "weight_decay": 0.0001,
+        "patience": 7
+      },
+      "torch_version": "2.11.0+cu128"
+    }
+  ],
+  "limitations": [
+    "One seed for motion/FFT; no significance claim.",
+    "Training metrics are accumulated during optimization, not a separate frozen-model evaluation.",
+    "Recorded epoch times include pacing/cooling; not a fair computational-speed comparison.",
+    "XYZ used an older code commit and worker/thread settings; core model and optimization logic are unchanged, but runs are not bitwise matched.",
+    "Provenance hashes manifests and normalization, not every generated image; historical image contents cannot be independently proven from these hashes.",
+    "Validation-selected checkpoints; locked test not evaluated."
+  ]
+}

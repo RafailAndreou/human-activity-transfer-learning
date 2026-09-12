@@ -138,42 +138,53 @@
       "experiment": "E5",
       "description": "\u039a\u03af\u03bd\u03b7\u03c3\u03b7, \u03c4\u03c5\u03c7\u03b1\u03af\u03b1 \u03b1\u03c1\u03c7\u03b9\u03ba\u03bf\u03c0\u03bf\u03af\u03b7\u03c3\u03b7",
       "seed": 42,
-      "status": "not_started",
-      "run": null
+      "status": "complete",
+      "run": "motion_scratch_seed42",
+      "epochs_completed": 19,
+      "epochs_requested": 25,
+      "best_epoch": 12,
+      "validation_macro_f1": 0.8594917685926529
     },
     {
       "experiment": "E6",
       "description": "\u039a\u03af\u03bd\u03b7\u03c3\u03b7, ImageNet",
       "seed": 42,
-      "status": "not_started",
-      "run": null
+      "status": "complete",
+      "run": "motion_imagenet_full_seed42",
+      "epochs_completed": 23,
+      "epochs_requested": 25,
+      "best_epoch": 16,
+      "validation_macro_f1": 0.8822741005844225
     },
     {
       "experiment": "E7",
       "description": "FFT magnitude, \u03c4\u03c5\u03c7\u03b1\u03af\u03b1 \u03b1\u03c1\u03c7\u03b9\u03ba\u03bf\u03c0\u03bf\u03af\u03b7\u03c3\u03b7",
       "seed": 42,
-      "status": "not_started",
-      "run": null
+      "status": "complete",
+      "run": "fft_scratch_seed42",
+      "epochs_completed": 17,
+      "epochs_requested": 25,
+      "best_epoch": 10,
+      "validation_macro_f1": 0.720923034851321
     },
     {
       "experiment": "E8",
       "description": "FFT magnitude, ImageNet",
       "seed": 42,
-      "status": "not_started",
-      "run": null
+      "status": "complete",
+      "run": "fft_imagenet_full_seed42",
+      "epochs_completed": 15,
+      "epochs_requested": 25,
+      "best_epoch": 8,
+      "validation_macro_f1": 0.7632598263972974
     }
   ],
   "summary": {
-    "completed_seed_runs": 12,
+    "completed_seed_runs": 16,
     "planned_seed_runs": 16,
     "interrupted_seed_runs": 0,
-    "not_started_seed_runs": 4,
-    "representation_groups_not_started": [
-      "E5",
-      "E6",
-      "E7",
-      "E8"
-    ],
+    "not_started_seed_runs": 0,
+    "representation_groups_not_started": [],
     "prepared_representations": [
       "motion",
       "fft"
