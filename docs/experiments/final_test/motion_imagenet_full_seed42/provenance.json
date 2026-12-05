@@ -1,0 +1,98 @@
+{
+  "run": "motion_imagenet_full_seed42",
+  "representation": "motion",
+  "protocol_commit": "82b4cbf6d60351a4e15cf5f7f6b3395a33aa586d",
+  "protocol_sha256": "ce21eb97c0df64845548d9b8c987c5e62a3d7bb8d29758371f567c9e3efe3b8a",
+  "evaluation_code_commit": "48071b4e925ca90bf50a1681abb506d99f425b00",
+  "checkpoint_sha256": "88675da70d1e40be2c42335efb11ec292e9b8b2f10c6a4b8cd1f2777506b3075",
+  "checkpoint_epoch": 16,
+  "expected_input_sha256": {
+    "train.csv": "4d35bee49a67ffeb82dceb5a04d678c9582949bfb36d7eb34124c6d0d913647a",
+    "validation.csv": "e07b6d95af86b19feea8a1346e2c32690f70ddabb50e2a405141d74cf9110dde",
+    "test.csv": "69dbed41f122a081ce1275ca4a993dc4b8a1d457a54aa5f8c67a4a5a177cf81b",
+    "normalization.json": "05d7e154449cd30e886e6dcc4397fba2e2e26b3b3de6856cf2a16296392812a3",
+    "normalization_motion.json": "25ec6ea0cfa4c895e1863a3ebf29d94a195967fdd2929b03077993a5db41d212",
+    "normalization_fft.json": "993829e2275f59ea2e143d718f258fd97b7b774bac676a83daa3a0d7ae21112a"
+  },
+  "config_sha256": "dea1f40b5ab4aee01d439c731222d5b7f9ee38fd9c1e4d01fe8622ab2af7a997",
+  "checkpoint_provenance": {
+    "arguments": {
+      "config": null,
+      "device": "cuda",
+      "smoke_test": false,
+      "resume": null,
+      "no_pretrained": false,
+      "strategy": "all",
+      "run_name": "motion_imagenet_full_seed42",
+      "epochs": 25,
+      "seed": 42,
+      "batch_delay": 0.15,
+      "temperature_limit": 75,
+      "workers": 0,
+      "cpu_threads": 1,
+      "representation": "motion"
+    },
+    "config": {
+      "seed": 42,
+      "dataset_root": "../../vernikos/Dataset/Dataset",
+      "pku_csv_root": "../../vernikos/Dataset/Dataset/actionsCsvPKU",
+      "labels_root": "../../vernikos/Dataset/Dataset/labelsPKU/labelsPKU",
+      "manifest_dir": "manifests",
+      "generated_dir": "generated/skeleton_images",
+      "report_dir": "reports",
+      "checkpoint_dir": "checkpoints",
+      "export_dir": "exported",
+      "split": {
+        "train": 0.7,
+        "validation": 0.15,
+        "test": 0.15
+      },
+      "image": {
+        "time_steps": 224,
+        "output_size": 224,
+        "clip_percentile_low": 1.0,
+        "clip_percentile_high": 99.0
+      },
+      "training": {
+        "architecture": "resnet18",
+        "batch_size": 8,
+        "workers": 4,
+        "head_epochs": 5,
+        "finetune_epochs": 20,
+        "head_learning_rate": 0.001,
+        "backbone_learning_rate": 0.0001,
+        "weight_decay": 0.0001,
+        "patience": 7
+      },
+      "_config_path": "C:\\Users\\rafai\\OneDrive\\\u03a5\u03c0\u03bf\u03bb\u03bf\u03b3\u03b9\u03c3\u03c4\u03ae\u03c2\\Programs\\\u03a0\u03c4\u03c5\u03c7\u03b9\u03b1\u03ba\u03ae\\code\\training\\config.yaml",
+      "_root": "C:\\Users\\rafai\\OneDrive\\\u03a5\u03c0\u03bf\u03bb\u03bf\u03b3\u03b9\u03c3\u03c4\u03ae\u03c2\\Programs\\\u03a0\u03c4\u03c5\u03c7\u03b9\u03b1\u03ba\u03ae\\code\\training"
+    },
+    "git_commit": "c02959ca963bdc470b02330f346dd94e37cedc07",
+    "input_sha256": {
+      "train.csv": "4d35bee49a67ffeb82dceb5a04d678c9582949bfb36d7eb34124c6d0d913647a",
+      "validation.csv": "e07b6d95af86b19feea8a1346e2c32690f70ddabb50e2a405141d74cf9110dde",
+      "normalization_motion.json": "25ec6ea0cfa4c895e1863a3ebf29d94a195967fdd2929b03077993a5db41d212"
+    },
+    "torch_version": "2.11.0+cu128",
+    "device": "cuda"
+  },
+  "versions": {
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "numpy": "2.4.4",
+    "sklearn": "1.9.0"
+  },
+  "execution": {
+    "device": "cuda",
+    "batch_size": 8,
+    "workers": 0,
+    "cpu_threads": 1,
+    "batch_delay": 0.15,
+    "temperature_limit": 75
+  },
+  "hardware": {
+    "gpu": "NVIDIA GeForce GTX 1650",
+    "cuda": "12.8"
+  },
+  "started_utc": "2026-09-12T21:03:08.115019+00:00"
+}

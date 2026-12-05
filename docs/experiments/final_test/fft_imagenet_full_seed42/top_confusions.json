@@ -1,0 +1,27 @@
+[
+  {
+    "count": 34,
+    "truth": 37,
+    "prediction": 28
+  },
+  {
+    "count": 25,
+    "truth": 35,
+    "prediction": 48
+  },
+  {
+    "count": 25,
+    "truth": 45,
+    "prediction": 50
+  },
+  {
+    "count": 23,
+    "truth": 28,
+    "prediction": 37
+  },
+  {
+    "count": 21,
+    "truth": 39,
+    "prediction": 29
+  }
+]

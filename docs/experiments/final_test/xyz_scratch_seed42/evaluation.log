@@ -1,0 +1,19 @@
+xyz_scratch_seed42: 1/403 batches
+xyz_scratch_seed42: 25/403 batches
+xyz_scratch_seed42: 50/403 batches
+xyz_scratch_seed42: 75/403 batches
+xyz_scratch_seed42: 100/403 batches
+xyz_scratch_seed42: 125/403 batches
+xyz_scratch_seed42: 150/403 batches
+xyz_scratch_seed42: 175/403 batches
+xyz_scratch_seed42: 200/403 batches
+xyz_scratch_seed42: 225/403 batches
+xyz_scratch_seed42: 250/403 batches
+xyz_scratch_seed42: 275/403 batches
+xyz_scratch_seed42: 300/403 batches
+xyz_scratch_seed42: 325/403 batches
+xyz_scratch_seed42: 350/403 batches
+xyz_scratch_seed42: 375/403 batches
+xyz_scratch_seed42: 400/403 batches
+xyz_scratch_seed42: 403/403 batches
+{"count": 3219, "supported_classes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50], "accuracy": 0.9139484311898105, "macro_f1": 0.911045610414165, "weighted_f1": 0.9136755409890851, "balanced_accuracy": 0.9130608989413186, "top5_accuracy": 0.9900590245417832}

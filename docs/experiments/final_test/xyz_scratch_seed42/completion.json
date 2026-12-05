@@ -1,0 +1,25 @@
+{
+  "status": "complete",
+  "count": 3219,
+  "seconds": 95.29260330001125,
+  "verified_input_sha256": {
+    "train.csv": "4d35bee49a67ffeb82dceb5a04d678c9582949bfb36d7eb34124c6d0d913647a",
+    "validation.csv": "e07b6d95af86b19feea8a1346e2c32690f70ddabb50e2a405141d74cf9110dde",
+    "test.csv": "69dbed41f122a081ce1275ca4a993dc4b8a1d457a54aa5f8c67a4a5a177cf81b",
+    "normalization.json": "05d7e154449cd30e886e6dcc4397fba2e2e26b3b3de6856cf2a16296392812a3",
+    "normalization_motion.json": "25ec6ea0cfa4c895e1863a3ebf29d94a195967fdd2929b03077993a5db41d212",
+    "normalization_fft.json": "993829e2275f59ea2e143d718f258fd97b7b774bac676a83daa3a0d7ae21112a"
+  },
+  "completed_utc": "2026-09-12T19:47:22.249104+00:00",
+  "artifact_sha256": {
+    "confusion_matrix.json": "ed2b0d5fc4f5b362ed6118ca4375bf7a6337100473b4cce63adb588a8339bd06",
+    "confusion_matrix.png": "5271c461283c69e6b4ea5cef5eda0574e5e6521f8e7afe1db2a1d2e06341cde9",
+    "logits.npz": "7addf8e2a258e060dd7f458a83413e4cf5b6b85615289730f86bb7c97a4271d1",
+    "metrics.json": "3a572c975615d785508a2215db0ad95f94fc174f88fc6b78dca7f9da5314ed9c",
+    "per_camera.json": "5bd687752ab181cc3a38eb6bbcb5dd0a89038ac7d7135aa02485339919f0e70d",
+    "per_class.json": "03c114347479e46379a81a02ea818aaaa4c2272c7086136245d035719a6ff88c",
+    "predictions.csv": "4cbf62c8075f5df8a807e39dc5777e787e60deb626983ed19134ace6123b8f44",
+    "provenance.json": "a7cf58a06e6158c5669795ef453a023ea0e5ff11a79df6d5bd84fa88624976af",
+    "top_confusions.json": "28d3536cec316f16e344e7e77301950243f5fda4dcd7af785fcf73f700e3687f"
+  }
+}
